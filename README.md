@@ -4,7 +4,7 @@ A first-person psychological horror story for the browser. Holly Kucera spent si
 almost deaf. She lives in a small town's old telephone exchange. Her new captioning glasses write words in the air next to
 whoever is speaking, and they keep writing words for someone she cannot find.
 
-About an hour to an hour and a half. Chrome or Edge on a desktop, keyboard and mouse, headphones if you have them.
+About an hour. Chrome or Edge on a desktop, keyboard and mouse, headphones if you have them.
 
 It is a static website: no server code, no accounts, no analytics, no outside requests. Saves stay in the player's browser.
 
