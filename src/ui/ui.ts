@@ -154,7 +154,7 @@ export class Ui {
   }
 
   pause() {
-    if (this.g.paused || !this.g.playing) return;
+    if (this.g.paused || !this.g.playing || this.busy) return;
     this.g.paused = true;
     this.modal();
     this.g.audio.suspend(true);

@@ -11,6 +11,8 @@ export class Engine {
   readonly post: Post;
   readonly env: THREE.Texture;
   readonly torch: THREE.SpotLight;
+  /** a light somebody else is carrying */
+  readonly lamp2 = new THREE.SpotLight('#ffcf8a', 0, 14, 0.62, 0.8, 1.6);
   private torchTarget = new THREE.Object3D();
   private torchDir = new THREE.Vector3(0, 0, -1);
   torchOn = false;
@@ -44,7 +46,7 @@ export class Engine {
     this.torch.shadow.bias = -0.0006;
     this.torch.shadow.normalBias = 0.012;
     this.torch.target = this.torchTarget;
-    this.scene.add(this.torch, this.torchTarget, this.camera);
+    this.scene.add(this.torch, this.torchTarget, this.lamp2, this.lamp2.target, this.camera);
     this.scene.fog = new THREE.FogExp2('#05070a', 0.0);
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();

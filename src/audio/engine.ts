@@ -157,6 +157,15 @@ export class AudioEngine {
     }
     return b;
   }
+  /** Fetch a chapter's lines ahead of time, and let go of the ones that have been said. */
+  preload(chapter: string) {
+    const n: Record<string, string[]> = { prologue: ['p'], thursday: ['1', 'a'], friday: ['2', 'f', 'a'], saturday: ['3'], sunday: ['4', 'f'], after: ['5', '4'] };
+    const want = n[chapter] ?? [];
+    for (const k of [...this.bufs.keys()]) if (k.startsWith('voice/') && !want.includes(k.split('.')[1])) this.bufs.delete(k);
+    const q = Object.keys(this.voices).filter((id) => want.includes(id.split('.')[1]));
+    const next = (): Promise<void> => { const id = q.shift(); return id ? this.load('voice/' + id).then(next, next) : Promise.resolve(); };
+    for (let i = 0; i < 3; i++) void next();
+  }
   /** Drop decoded voice lines that will not be heard again. */
   forget(prefix: string) {
     for (const k of [...this.bufs.keys()]) if (k.startsWith(prefix)) this.bufs.delete(k);

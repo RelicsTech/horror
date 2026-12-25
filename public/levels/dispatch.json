@@ -1,0 +1,63 @@
+{
+ "name": "dispatch",
+ "zones": [
+  {
+   "name": "room",
+   "glb": "dispatch_room.glb",
+   "groups": [
+    "dceil",
+    "dtask",
+    "dmon"
+   ],
+   "lm": [
+    "dispatch_room_0.webp",
+    "dispatch_room_1.webp",
+    "dispatch_room_2.webp"
+   ],
+   "sees": [],
+   "gain": [
+    0.3678153157234192,
+    0.03308955952525139,
+    0.08510378003120422
+   ],
+   "box": [
+    [
+     -9,
+     -2,
+     -9,
+     9,
+     5,
+     9
+    ]
+   ]
+  }
+ ],
+ "collision": "dispatch_col.glb",
+ "probes": "dispatch_probes.json",
+ "markers": {
+  "seat": {
+   "p": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "r": 0.0
+  },
+  "cody": {
+   "p": [
+    2.32,
+    0.0,
+    -0.02
+   ],
+   "r": 0.2793
+  },
+  "door": {
+   "p": [
+    -2.6,
+    0.0,
+    2.6
+   ],
+   "r": 0.0
+  }
+ }
+}

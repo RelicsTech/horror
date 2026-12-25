@@ -1,20 +1,57 @@
 import './ui/style.css';
 import { Game } from './game/game';
+import { Director } from './story/director';
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const ui = document.getElementById('ui')!;
+const plain = (title: string, text: string) => { ui.innerHTML = `<div class="screen veil on"><div class="panel"><h2>${title}</h2><p>${text}</p></div></div>`; };
 
 async function boot() {
   let g: Game;
   try {
     g = new Game(canvas, ui);
   } catch {
-    ui.innerHTML = '<div class="screen veil on"><div class="panel"><h2>This needs WebGL 2</h2><p>Your browser could not start a 3D picture. In Chrome or Edge, open Settings, then System, turn on "Use graphics acceleration when available", and restart the browser.</p></div></div>';
-    return;
+    return plain('This needs WebGL 2', 'Your browser could not start a 3D picture. In Chrome or Edge, open Settings, then System, turn on "Use graphics acceleration when available", and restart the browser.');
   }
   if (import.meta.env.DEV && location.search.includes('level=')) {
     const { dev } = await import('./dev');
     return dev(g, new URLSearchParams(location.search));
   }
+  const d = new Director(g);
+  // only in the automated-test build (npm run build:qa)
+  if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { G: g, DIR: d });
+  const bar = g.ui.loading('Loading');
+  try {
+    await g.init();
+    bar.set(0.15);
+    await g.setLevel('exchange', ['living'], (f) => bar.set(0.15 + f * 0.8));
+  } catch (e) {
+    console.error(e);
+    return plain('Could not load', 'Part of the game did not download. Check your connection and reload the page.');
+  }
+  bar.done();
+  g.engine.onContextLost = () => g.ui.fatal('The graphics driver reset. Your last checkpoint is safe.');
+  g.engine.start();
+
+  const title = async () => {
+    await d.stop();
+    g.paused = true;
+    if (g.level.def.name !== 'exchange') { const b = g.ui.loading('Loading'); await g.setLevel('exchange', ['living']); b.done(); }
+    g.titleShot();
+    const [save, meta] = await Promise.all([g.saves.read(), g.saves.meta()]);
+    const el = g.ui.title(save ? { label: save.data.label, recovered: save.recovered } : null, meta);
+    const begin = (f: () => Promise<void>) => { void g.audio.resume(); g.ui.closeAll(); el.style.pointerEvents = 'none'; void f(); };
+    g.ui.onMenu = {
+      cont: () => begin(async () => { const s = await g.saves.read(); await d.play(s ? { save: s.data } : { chapter: 'prologue' }); }),
+      fresh: () => begin(async () => { await g.saves.clear(); await d.play({ chapter: 'prologue' }); }),
+      chapter: (id) => begin(() => d.play({ chapter: id })),
+      quit: () => void title(),
+    };
+  };
+  d.onFinished = () => void title();
+  // Escape releases the pointer before the page hears about it, so losing the lock is what pauses
+  g.input.onLockLost = () => g.ui.pause();
+  addEventListener('visibilitychange', () => { if (document.hidden) g.ui.pause(); });
+  await title();
 }
 void boot();

@@ -53,6 +53,8 @@ export class Game {
   paused = true;
   playing = false;
   onGlasses: (on: boolean) => void = () => {};
+  /** tell the current scene again from its beginning; set by the director */
+  retry: () => void = () => {};
   /** per-frame story hooks, cleared on every beat */
   readonly ticks = new Set<(dt: number) => void>();
 
@@ -113,6 +115,8 @@ export class Game {
     this.sky.dome.visible = name !== 'dispatch';
     if (name === 'dispatch') this.sky.snow.visible = false;
     this.level.current = '';
+    const F: Record<string, string> = { ext: 'snow', living: 'tile', hall: 'tile', bed: 'wood', switch: 'concrete', vault: 'concrete', den: 'wood', room: 'carpet' };
+    this.player.surfaceAt = (q) => F[this.level.zoneAt(q)] ?? 'tile';
   }
 
   // ------------------------------------------------------------ sound helpers
@@ -143,6 +147,25 @@ export class Game {
     this.onGlasses(on);
   }
 
+  // ------------------------------------------------------------ the floor
+  private thud: { p: THREE.Vector3; t: number; w: number } | null = null;
+  /** With the glasses off she stops reading and starts feeling: a step nearby arrives as a ring through the picture. */
+  feel(p: THREE.Vector3, w = 1) {
+    if (this.caps.worn) return;
+    const d = p.distanceTo(this.player.head);
+    if (d > 15) return;
+    this.thud = { p, t: 0, w: w * (1.25 - d / 16) };
+  }
+  private feelUpdate(dt: number) {
+    const u = this.engine.post.u.uPulse.value as THREE.Vector4, h = this.thud;
+    if (!h || (h.t += dt) > 0.95) { this.thud = null; u.w = 0; return; }
+    const cam = this.engine.camera, v = h.p.clone().applyMatrix4(cam.matrixWorldInverse);
+    let x = 0.5, y = 0.5;
+    if (v.z < -0.2) { v.applyMatrix4(cam.projectionMatrix); x = v.x * 0.5 + 0.5; y = v.y * 0.5 + 0.5; }
+    else { x = v.x < 0 ? -0.25 : 1.25; y = 0.2; }
+    u.set(THREE.MathUtils.clamp(x, -0.3, 1.3), THREE.MathUtils.clamp(y, -0.2, 1.2), h.t * 1.15, h.w * (1 - h.t / 0.95));
+  }
+
   // ------------------------------------------------------------ frame
   private step(surface: string, run: boolean) {
     const n = 1 + Math.floor(Math.random() * 4);
@@ -167,6 +190,7 @@ export class Game {
       this.actors.update(dt);
       this.amb.update(dt);
       this.caps.update(dt, this.engine.camera, innerWidth, innerHeight);
+      this.feelUpdate(dt);
     }
     if (this.level) {
       this.engine.camera.updateMatrixWorld();
@@ -177,6 +201,19 @@ export class Game {
       this.audio.update(this.engine.camera);
     }
     this.input.endFrame();
+  }
+
+  /** Behind the menu: the front room at night, one jack on the switchboard lit. */
+  titleShot() {
+    for (const p of this.level.props.values()) { p.node.position.copy(p.home); p.node.quaternion.copy(p.homeQ); p.node.visible = !['parcel', 'heater', 'truck', 'cruiser', 'sledge', 'toner', 'photo', 'flyer', 'bowl', 'laptop'].includes(p.name); }
+    this.world.setTime('night');
+    this.world.lamps({ living: 0, hall: 0, bed: 0, bath: 0, sw: 0, pw: 0, den: 0, lamp: 0.55, jack: 1, hub: 1, pilot: 1, street: 1 });
+    this.world.unsteady('jack', 1, 'bulb');
+    this.expBias = 1.1;
+    this.engine.post.u.uFade.value = 0;
+    this.player.place(new THREE.Vector3(4.5, 0, -1.5), -1.02, -0.06);
+    this.player.fixedEye = 1.42; this.player.eye = 1.42; this.player.syncCamera(0);
+    this.audio.setHearing(1, 0.1);
   }
 
   // ------------------------------------------------------------ checkpoints
@@ -229,12 +266,14 @@ export class Game {
     p.lookLimit = null;
     p.forceCrouch = p.canCrouch = false;
     p.speed = 1;
-    p.eye = 1.6;
+    p.fixedEye = null;
     this.engine.zoom = 1;
     this.expBias = 1;
     this.composure.stop();
     this.ticks.clear();
     this.use.enabled = true;
     this.engine.post.u.uLid.value = 0;
+    this.engine.post.u.uPulse.value.w = 0;
+    this.engine.lamp2.intensity = 0;
   }
 }

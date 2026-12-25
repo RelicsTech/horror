@@ -39,8 +39,11 @@ if mode == 'refs':
         if c == 'h' or os.path.exists(f'{W}/ref/{c}.wav'): continue
         best = None
         for s in (1, 2, 3):
-            w = say(f'({d}){t}', s); j = judge(w, t); sf.write(f'{W}/ref/{c}_{s}.wav', w, SR); sc = j['conf'] * 3 + min(j['var'], 4) * .2 - 6 * j['wer']; print(c, s, json.dumps(j), flush=True)
-            if best is None or sc > best[0]: best = (sc, w)
+            if best and best[2]: break
+            w = say(f'({d}){t}', s); j = judge(w, t); sf.write(f'{W}/ref/{c}_{s}.wav', w, SR)
+            sc = j['conf'] * 3 + min(j['var'], 4) * .2 - 6 * j['wer']; print(c, s, json.dumps(j), flush=True)
+            
+            if best is None or sc > best[0]: best = (sc, w, j['wer'] == 0 and j['conf'] > .8 and j['var'] > 2)
         sf.write(f'{W}/ref/{c}.wav', best[1], SR)
 else:
     want = set(sys.argv[4:]); L = [[x.strip() for x in l.split('|')] for l in open(ROOT + '/content/script.txt') if '|' in l and not l.startswith('#')]

@@ -128,3 +128,4 @@ for p, shoes in (('dale', 1), ('marcus', 1), ('lowell', 0), ('cody', 1), ('steph
     ch(p + '_skin', rough=.56); ch(p + '_eyes', rough=.12); ch(p + '_hair', rough=.62, alpha='cut', double=True); ch(p + '_brows', rough=.8, alpha='cut', double=True); ch(p + '_cloth', rough=.92, double=True)
     if shoes: ch(p + '_shoes', rough=.6)
 ch('lashes', rough=.8, alpha='cut', double=True); ch('teeth', rough=.3); ch('tongue', rough=.4); c('ch_dale_cap', '#4a5a34', .9, double=True)
+c('fabric_navy', '#1c2430', .95)

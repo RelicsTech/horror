@@ -24,6 +24,8 @@ export class Player {
   canLook = true;
   canCrouch = false;
   forceCrouch = false;
+  /** scripted eye height (sitting, lying down); null walks at standing or crouching height */
+  fixedEye: number | null = null;
   speed = 1;
   sensitivity = 1;
   invertY = false;
@@ -107,7 +109,7 @@ export class Player {
 
     const sp = Math.hypot(this.vel.x, this.vel.z);
     const h = crouch ? CROUCH : STAND;
-    this.eye += (h - this.eye) * (1 - Math.exp(-dt * 7));
+    if (this.fixedEye === null) this.eye += (h - this.eye) * (1 - Math.exp(-dt * 7));
     if (this.canMove && sp > 0.25) {
       this.stride += sp * dt;
       const len = run ? 0.86 : crouch ? 0.6 : 0.7;
