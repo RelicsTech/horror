@@ -12,6 +12,14 @@ The game is served from the folder `inaudible/` of the repository behind relicst
 Hashed code files change name on every build. Assets in `levels/`, `tex/`, `people/` and `audio/` keep theirs, so after changing
 an asset allow for the ten-minute cache before testing.
 
+4. Check the public address the way a visitor sees it:
+
+```bash
+URL=https://relicstech.site/inaudible/ node tools/qa/release.mjs
+```
+
+First published 25 December 2026 in RelicsTech/website, commit 3c62392.
+
 ## Take it down
 
 Delete `inaudible/`. Nothing else needs to change.
