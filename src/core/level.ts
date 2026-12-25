@@ -50,7 +50,7 @@ class Zone {
     readonly def: ZoneDef,
     rig: LightRig,
   ) {
-    this.light = new ZoneLight(rig, def.groups, def.gain);
+    this.light = new ZoneLight(rig, def.groups, def.gain); this.light.indoor = def.name !== 'ext';
     this.root.visible = this.dyn.visible = false;
   }
   contains(p: THREE.Vector3) {
@@ -197,7 +197,7 @@ export class Level {
     if (this.rig.version !== this.lastVersion) {
       this.lastVersion = this.rig.version;
       for (const z of this.zones.values()) z.light.update();
-      for (const e of this.emitters) e.m.emissiveIntensity = this.rig.get(e.g) * e.p;
+      for (const e of this.emitters) { const w = this.rig.get(e.g); e.m.emissiveIntensity = w < 0.18 ? 0 : w * e.p; } // below that it is not the lamp, it is what her eyes make of the dark
       for (const p of this.props.values()) this.relight(p);
     }
   }

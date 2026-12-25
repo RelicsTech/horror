@@ -93,3 +93,10 @@ export async function talk(s: Stage, a: Actor, o: { dist?: number; range?: numbe
 export const murmur = (s: Stage, id: string, at = AT.wall, gain = 0.5) => s.say(id, { at, muffle: 0.95, gain, hidden: true });
 /** Lowell, through a wall. */
 export const lo = { at: AT.wall, muffle: 0.72, gain: 1.1 };
+
+/** What the floor lamp gives a table the camera is sitting at, which the bake is too coarse to carry. Goes out with the beat. */
+export function pool(s: Stage, from: THREE.Vector3, to: THREE.Vector3, power: number, angle = 0.7) {
+  const l = s.g.engine.lamp2;
+  l.visible = true; l.position.copy(from); l.target.position.copy(to); l.target.updateMatrixWorld();
+  l.intensity = power; l.angle = angle; l.penumbra = 1;
+}

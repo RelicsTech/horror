@@ -92,7 +92,7 @@ export const saturday: Chapter = {
         await s.wait(2.2);
         // the feeder goes
         void s.sfx('power_down', P(5, 3, 2.5), 0.9); g.amb.stopPoints();
-        g.world.lamps({ living: 0, lamp: 0, hall: 0, pilot: 0, hub: 0, town: 0 });
+        g.world.lamps({ lamp: 0, pilot: 0, hub: 0, town: 0 }); g.world.dark();
         s.tag('everything stops', P(3, 3, 2.4), 2.4);
         await s.wait(3.2);
         await s.say('lo.3.01', { ...lo, gap: 1 });
@@ -120,7 +120,7 @@ export const saturday: Chapter = {
         s.task(null);
         void s.sfx('gen_start', G, 0.9); await s.wait(1.6);
         g.amb.point('gen', 'loop/generator', G, 0.7, 1.4); s.tag('generator running', G, 3.4);
-        g.world.lamps({ pw: 1, hall: 0.55, hub: 1, pilot: 1, lamp: 0.7 }); g.world.unsteady('sw', 0.35, 'dying'); g.world.unsteady('pw', 1, 'bulb');
+        g.world.dark(); g.world.lamps({ pw: 1, hall: 0.55, hub: 1, pilot: 1, lamp: 0.7 }); g.world.unsteady('sw', 0.35, 'dying'); g.world.unsteady('pw', 1, 'bulb');
         await s.wait(2.4);
         await s.say('lo.3.08', { ...FRONT, gap: 1.2 });
         cracks();

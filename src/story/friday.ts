@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AT, browse, Chapter, dress, hide, hum, lo, talk } from './common';
+import { AT, browse, Chapter, dress, hide, hum, lo, talk, pool } from './common';
 import { P, SayOpts, Stage } from './stage';
 import { log } from './log';
 import * as docs from './docs';
@@ -193,6 +193,17 @@ export const friday: Chapter = {
         await s.use('soup', 'Stove', 'Heat the soup', P(0.36, 1.1, 0.95), { r: 0.36, reach: 2.2, hold: 1.4 });
         void s.sfx('switch', AT.kettle, 0.5); s.tag('gas catching', AT.kettle, 1.8);
         await s.fade(1, 0.6); await s.wait(0.4);
+      },
+    },
+    {
+      // its own checkpoint: whoever looks up only has to sit down again, not cook again
+      id: 'soup', label: 'Friday, supper',
+      async run(s) {
+        const g = s.g;
+        g.world.setTime('evening'); g.world.lamps({ living: 0, lamp: 1, hall: 0, sw: 0, bed: 0 });
+        hum(s, { heater: true, tubes: false }); g.ui.hud(true); g.setGlasses(true, true); g.glassesLocked = true;
+        g.engine.post.u.uFade.value = 1; void g.amb.score('read', 0.35, 4);
+        pool(s, P(5.6, 4.3, 2.1), P(3.3, 2.3, 0.75), 9, 0.62);
         s.show('bowl', true); s.put('photo', P(3.72, 2.32, 0.792), 18); s.put('tablet', P(2.78, 2.7, 0.789), 20);
         g.player.place(P(3.4, 1.5), 0);
         s.go(s.fade(0, 0.9));

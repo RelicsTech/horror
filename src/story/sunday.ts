@@ -61,7 +61,7 @@ export const sunday: Chapter = {
         // he pulls the plug on her
         void g.amb.score(null, 0, 0.3);
         void s.sfx('power_down', P(5, 3, 2.5), 0.8); g.amb.stopPoints();
-        g.world.lamps({ living: 0, lamp: 0, hall: 0, pw: 0, sw: 0, hub: 0, pilot: 0 });
+        g.world.lamps({ lamp: 0, hub: 0, pilot: 0 }); g.world.dark();
         await s.wait(1.6);
         s.tag('switchboard, wood sliding', P(7.1, 3.8, 0.8), 2.6); void s.sfx('wood_slide', AT.wall, 0.7, { muffle: 0.5 });
         await s.wait(2.2);
@@ -108,7 +108,7 @@ export const sunday: Chapter = {
       async run(s) {
         const g = s.g; g.ui.hud(true); lowPlaces(s); g.glassesLocked = true; g.setGlasses(false, true);
         if ((g.engine.post.u.uFade.value as number) > 0) s.go(s.fade(0, 0.8));
-        g.world.lamps({ vlt: 0, vlt2: 0, crawl: 0.8, den: 1 }); g.world.unsteady('vlt', 0.25, 'dying');
+        g.world.dark(); g.world.lamps({ crawl: 1.2, den: 1 }); g.world.unsteady('vlt', 0.6, 'dying');
         // he is overhead, looking for her
         let t = 2; const over = P(4, 9, 0.1);
         s.every((dt) => { if ((t -= dt) < 0) { t = 0.8 + Math.random() * 1.2; over.x += (Math.random() - 0.4) * 1.4; over.z += Math.random() * 0.9; over.x = THREE.MathUtils.clamp(over.x, 1, 9); over.z = Math.min(over.z, -5); g.feel(over.clone(), 0.7); } });
@@ -169,7 +169,7 @@ export const sunday: Chapter = {
         const g = s.g; g.ui.hud(true); g.setGlasses(false, true); g.glassesLocked = true;
         if (g.player.pos.y < -0.5) g.player.place(P(7.75, 2.6), Math.PI);
         if ((g.engine.post.u.uFade.value as number) > 0) s.go(s.fade(0, 0.8));
-        g.world.lamps({ den: 1, lamp: 0.85, crawl: 0, vlt: 0 }); g.engine.torchOn = false;
+        g.world.dark(); g.world.lamps({ den: 1.2, lamp: 0.85, crawl: 0, vlt: 0 }); g.engine.torchOn = false;
         g.player.canCrouch = false;
         const lowell = await s.actor('lowell');
         lowell.place(P(3.4, 3.4, 0.02), 0); lowell.root.rotation.y = 0; lowell.setPose('listen', 0); lowell.look = P(5.22, 0.24, 1.46); lowell.feel({ smile: 0.35 });
@@ -217,7 +217,7 @@ export const sunday: Chapter = {
       id: 'blind', label: 'Sunday, the call',
       async run(s) {
         const g = s.g, hatch = s.prop('hatch').node; g.ui.hud(true); g.setGlasses(false, true); g.glassesLocked = true;
-        s.show('tap', false); s.show('buttset', false); g.world.lamps({ den: 1, lamp: 0.85 });
+        s.show('tap', false); s.show('buttset', false); g.world.dark(); g.world.lamps({ den: 1.2, lamp: 0.85 });
         g.player.place(P(7.75, 2.95), 0, -0.55); g.player.canMove = false; g.player.fixedEye = 1.05; g.player.eye = 1.05; g.player.lookLimit = [0, 1.2, -0.95, 0.3];
         if ((g.engine.post.u.uFade.value as number) > 0) s.go(s.fade(0, 0.6));
         await s.wait(0.6);

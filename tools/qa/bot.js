@@ -70,7 +70,7 @@
   function think(dt) {
     if (ui()) { stop(); return; }
     if (pl().canMove && !B.free) { const q = pl().pos; cache.clear(); if (cell(Math.round(q.x / C), Math.round(q.z / C), q.y) === null && blocked(q.x, q.y, q.z, G.player.forceCrouch ? 0.96 : 1.7)) B.note('LET GO INSIDE SOMETHING at ' + q.toArray().map((x) => x.toFixed(2)).join(' ')); } B.free = pl().canMove; if (G.composure.active && B.t - (B.hl ?? 0) > 0.5) { B.hl = B.t; if (G.composure.heat > 0) B.note('heat ' + G.composure.heat.toFixed(2) + ' idle ' + G.composure.idle.toFixed(1) + ' turn ' + pl().turnRate.toFixed(2) + ' yaw ' + pl().yaw.toFixed(2)); }
-    if (B.sab === B.beat && (B.beat === 'pages' ? G.actors.all.get('lowell')?.root.visible : B.beat === 'supper' ? G.composure.active : true)) { stop(); if (B.beat === 'pages' && pl().canMove && !G.engine.torchOn && G.has.torch) inp().press('light'); if (B.beat === 'pages') { const h = G.actors.all.get('lowell'); if (h?.root.visible && pl().canMove && follow('sab' + Math.floor(B.t / 3), spot(h.pos, 1.6), dt)) face(h.pos.clone().setY(h.pos.y + 1.5), dt); } return; } const beat = B.beat, p = pl(), task = document.querySelector('.task.on')?.textContent ?? ''; inp().down.delete('use');
+    if (B.sab === B.beat && (B.beat === 'pages' ? G.actors.all.get('lowell')?.root.visible : B.beat === 'soup' ? G.composure.active : true)) { stop(); if (B.beat === 'pages' && pl().canMove && !G.engine.torchOn && G.has.torch) inp().press('light'); if (B.beat === 'pages') { const h = G.actors.all.get('lowell'); if (h?.root.visible && pl().canMove && follow('sab' + Math.floor(B.t / 3), spot(h.pos, 1.6), dt)) face(h.pos.clone().setY(h.pos.y + 1.5), dt); } return; } const beat = B.beat, p = pl(), task = document.querySelector('.task.on')?.textContent ?? ''; inp().down.delete('use');
     if (/Hold the hatch/.test(task)) { face({ x: 7.75, y: 0.06, z: -3.55 }, dt); inp().down.add('use'); return; }
     if (/glasses off/i.test(task) && G.caps.worn) { inp().press('glasses'); return; }
     if (G.has.torch && !G.engine.torchOn && beat === 'dark') { inp().press('light'); }
@@ -79,7 +79,7 @@
     if (it) {
       const w = G.use.where(it, v3(0, 0, 0)); if (lastItem !== it.id) { lastItem = it.id; since = B.t; B.note('going for ' + it.id + ' "' + it.verb + ' ' + it.label + '"'); }
       if (p.canMove) { const r = follow(it.id, near(w, Math.max(0.5, (it.reach ?? 1.9) + it.r - 0.45), it.r), dt); if (r === null) return; if (!r) return; }
-      face(w, dt); if (G.use.current?.id === it.id) { if (it.hold) inp().down.add('use'); else inp().press('use'); } else if (G.use.current && G.use.current.id !== it.id && B.t - since > 30) { B.note('prompt is on ' + G.use.current.id + ' not ' + it.id); since = B.t; }
+      face(w, dt); if (G.use.current?.id === it.id) { if (it.hold) inp().down.add('use'); else { inp().press('use'); since = B.t; } } else if (G.use.current && G.use.current.id !== it.id && B.t - since > 30) { B.note('prompt is on ' + G.use.current.id + ' not ' + it.id); since = B.t; }
       if (B.t - since > 45) { since = B.t; B.note('cannot use ' + it.id + ' dist ' + w.distanceTo(p.head).toFixed(2) + ' cur ' + G.use.current?.id); bad.set(it.id, B.t); rkey = ''; } return;
     }
     if (G.composure.active) { stop(); return; }

@@ -18,6 +18,8 @@ export interface GroupState {
 
 export class LightRig {
   readonly groups = new Map<string, GroupState>();
+  /** Daylight indoors relative to the bake: eyes open up in a room, so a window counts for more than it measures. */
+  dayIn = 1;
   /** Bumped whenever a weight changes, so probe-lit objects know to refresh. */
   version = 0;
 
@@ -53,6 +55,7 @@ export class LightRig {
 
 /** Uniforms shared by every material in one zone. */
 export class ZoneLight {
+  indoor = false;
   readonly uniforms: Record<string, THREE.IUniform>;
   constructor(
     readonly rig: LightRig,
@@ -73,7 +76,7 @@ export class ZoneLight {
     const v = this.uniforms.uGroup.value as THREE.Vector3[];
     this.groups.forEach((n, i) => {
       const g = this.rig.group(n);
-      v[i].set(g.tint.r, g.tint.g, g.tint.b).multiplyScalar(g.weight * gainOf(n));
+      v[i].set(g.tint.r, g.tint.g, g.tint.b).multiplyScalar(g.weight * gainOf(n) * (n === 'day' && this.indoor ? this.rig.dayIn : 1));
     });
   }
 }
@@ -99,6 +102,7 @@ export class ProbeField {
   }
   sample(pos: THREE.Vector3, rig: LightRig, out: THREE.Vector3[]) {
     for (const o of out) o.set(0, 0, 0);
+    const inside = pos.x > -0.1 && pos.x < 12.6 && pos.z < 0.15 && pos.z > -17.1 ? rig.dayIn : 1;
     // inverse-distance blend of the four nearest probes
     const best: { d: number; q: Probe }[] = [];
     for (const q of this.probes) {
@@ -117,7 +121,7 @@ export class ProbeField {
       for (const [g, c] of Object.entries(b.q.c)) {
         const s = rig.groups.get(g);
         if (!s || s.weight <= 0) continue;
-        const k = w * s.weight * gainOf(g);
+        const k = w * s.weight * gainOf(g) * (g === 'day' ? inside : 1);
         for (let f = 0; f < 6; f++) {
           out[f].x += c[f * 3] * k * s.tint.r;
           out[f].y += c[f * 3 + 1] * k * s.tint.g;
