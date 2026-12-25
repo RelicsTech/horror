@@ -22,6 +22,12 @@ belong to the player and do not.
 run on game time, so pausing really pauses. Leaving a chapter, or failing a scene, throws through the beat, which cannot leave
 anything half-done because the next beat starts by setting its own stage.
 
+**Nobody should wonder what to do next.** Every stretch where the player is free to walk has a goal, `s.task(what, where, place)`.
+`src/game/guide.ts` keeps it through pauses and papers, finds the way through the doors, and points at it with a pair of brackets
+when the goal is new, when the player has stopped getting nearer, and on Tab. If a scene leaves the place out, the mark goes to
+whatever `s.use` is waiting for. The automated player has no map of its own: it follows the same guidance, and reports any
+stretch with no goal on screen or a mark that is off the path.
+
 **Saves.** IndexedDB, written at the start of each beat, with a checksum and the previous save kept beside it. A damaged save
 falls back to the previous one and says so. Settings are stored separately.
 

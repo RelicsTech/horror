@@ -1,9 +1,9 @@
 /** Keyboard and mouse. Actions are bound to physical codes so layouts other than QWERTY still work. */
-export type Action = 'fwd' | 'back' | 'left' | 'right' | 'use' | 'light' | 'glasses' | 'walk' | 'crouch' | 'tablet' | 'pause';
+export type Action = 'fwd' | 'back' | 'left' | 'right' | 'use' | 'light' | 'glasses' | 'walk' | 'crouch' | 'hint' | 'pause';
 
 const BIND: Record<string, Action> = {
   KeyW: 'fwd', ArrowUp: 'fwd', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-  KeyE: 'use', KeyF: 'light', KeyG: 'glasses', ShiftLeft: 'walk', ShiftRight: 'walk', KeyC: 'crouch', ControlLeft: 'crouch', Tab: 'tablet', Escape: 'pause',
+  KeyE: 'use', KeyF: 'light', KeyG: 'glasses', ShiftLeft: 'walk', ShiftRight: 'walk', KeyC: 'crouch', ControlLeft: 'crouch', Tab: 'hint', Escape: 'pause',
 };
 
 export class Input {

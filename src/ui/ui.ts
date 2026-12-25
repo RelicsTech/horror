@@ -44,9 +44,15 @@ export class Ui {
   }
 
   // ---------------------------------------------------------------- HUD
-  hud(on: boolean) {
-    this.promptEl.classList.toggle('hide', !on);
-    if (!on) this.taskEl.classList.remove('on');
+  private hudOn = false;
+  /** a menu or a sheet of paper is in front of the game */
+  private covered = false;
+  hud(on: boolean) { this.hudOn = on; this.covered = false; this.showHud(); }
+  /** Hides, never forgets: the goal has to be there again when the paper is put down. */
+  private showHud() {
+    const on = this.hudOn && !this.covered;
+    this.root.classList.toggle('nohud', !on);
+    this.promptEl.classList.toggle('hide', !on || !!this.choiceEl);
   }
   prompt(u: Usable | null, prog: number) {
     const key = u ? `${u.label}|${u.verb}|${u.hold ? 1 : 0}` : '';
@@ -58,11 +64,16 @@ export class Ui {
     }
     if (u?.hold) this.ring.style.strokeDashoffset = String(113.1 * (1 - prog / u.hold));
   }
-  task(text: string | null, sub = '') {
+  task(text: string | null, sub = '', tip = false) {
     if (!text) return this.taskEl.classList.remove('on');
-    this.taskEl.innerHTML = esc(text) + (sub ? `<small>${esc(sub)}</small>` : '');
+    const fresh = !this.taskEl.classList.contains('on') || this.taskEl.dataset.t !== text;
+    this.taskEl.dataset.t = text;
+    this.taskEl.innerHTML = esc(text) + (sub ? `<small>${esc(sub)}</small>` : '') + (tip ? '<small class="tip"><kbd>Tab</kbd>Show me where</small>' : '');
     this.taskEl.classList.add('on');
+    if (fresh) this.taskPulse();
   }
+  /** Catch the eye once. */
+  taskPulse() { this.taskEl.animate([{ borderLeftWidth: '9px', filter: 'brightness(1.5)' }, { borderLeftWidth: '2px', filter: 'none' }], { duration: 1400, easing: 'ease-out' }); }
   private clickEl: HTMLElement | null = null;
   needClick(on: boolean) {
     if (on === !!this.clickEl) return;
@@ -119,12 +130,14 @@ export class Ui {
     this.g.input.enabled = false;
     this.g.input.release();
     this.g.input.unlock();
-    this.hud(false);
+    this.covered = true;
+    this.showHud();
   }
   private unmodal() {
     this.g.input.enabled = true;
     this.g.input.lock();
-    this.promptEl.classList.remove('hide');
+    this.covered = false;
+    this.showHud();
   }
 
   loading(text: string) {
@@ -176,7 +189,7 @@ export class Ui {
     this.g.paused = true;
     this.modal();
     this.g.audio.suspend(true);
-    const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(460px * var(--ui)),92vw)"><h2>Paused</h2><div class="menu"></div></div>`);
+    const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(460px * var(--ui)),92vw)"><h2>Paused</h2>${this.g.guide.text ? `<div class="goal">${esc(this.g.guide.text)}${this.g.guide.sub ? `<small>${esc(this.g.guide.sub)}</small>` : ''}</div>` : ''}<div class="menu"></div></div>`);
     const m = el.querySelector('.menu')!;
     const back = () => { this.close(el); removeEventListener('keydown', key); this.g.audio.suspend(false); this.g.paused = false; this.unmodal(); };
     // Chrome refuses to re-lock the pointer for a moment after Escape releases it, so ignore Escape briefly
@@ -194,7 +207,7 @@ export class Ui {
   controls() {
     const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(560px * var(--ui)),92vw)"><h2>Controls</h2><div class="keys">
       <kbd>W A S D</kbd><span>Walk</span><kbd>Mouse</kbd><span>Look</span><kbd>Click or E</kbd><span>Use, pick up, hold</span><kbd>Shift</kbd><span>Walk faster</span>
-      <kbd>C</kbd><span>Crouch, where there is room to</span><kbd>G</kbd><span>Glasses on or off</span><kbd>F</kbd><span>Flashlight</span><kbd>1 2 3</kbd><span>Choose what to say</span><kbd>Esc</kbd><span>Pause</span></div><div class="foot"><button>Go back</button></div></div>`);
+      <kbd>C</kbd><span>Crouch, where there is room to</span><kbd>G</kbd><span>Glasses on or off</span><kbd>F</kbd><span>Flashlight</span><kbd>Tab</kbd><span>What to do next, and where</span><kbd>1 2 3</kbd><span>Choose what to say</span><kbd>Esc</kbd><span>Pause</span></div><div class="foot"><button>Go back</button></div></div>`);
     (el.querySelector('.foot button') as HTMLElement).onclick = () => this.close(el);
     this.page(el);
   }
@@ -214,7 +227,7 @@ export class Ui {
       Sound: [['master', 'Overall', '', 'pct'], ['voice', 'Voices', '', 'pct'], ['sfx', 'Effects', '', 'pct'], ['amb', 'Rooms and weather', '', 'pct'], ['music', 'Music', '', 'pct'], ['tinnitus', 'Tinnitus', "The faint ringing in Holly's ears.", 'bool']],
       Picture: [['quality', 'Quality', 'Shadow detail and edge smoothing.', ['low', 'medium', 'high']], ['resolution', 'Picture resolution', 'The intended look is 70%. Lower it for more speed.', [0.4, 1, 0.05, pct]], ['brightness', 'Brightness', 'Dark corners should be just readable.', [0.7, 1.5, 0.05, pct]], ['fov', 'Field of view', '', [55, 90, 1, (v) => `${v}°`]], ['shadows', 'Flashlight shadows', '', 'bool'], ['grain', 'Film grain', '', 'bool'], ['fpsCap', 'Frame rate limit', '', [0, 144, 12, (v) => (v < 24 ? 'None' : `${v}`)]]],
       Controls: [['sensitivity', 'Mouse sensitivity', '', [0.2, 3, 0.05, (v) => v.toFixed(2)]], ['invertY', 'Invert up and down', '', 'bool'], ['bob', 'Head movement', '', 'bool']],
-      Access: [['subtitles', 'Subtitles', 'Narration and speech. Captions from the glasses are part of the game and always shown.', 'bool'], ['captionSize', 'Text size', '', [0.8, 1.8, 0.05, pct]], ['captionBg', 'Text background', '', 'bool'], ['clearDialogue', 'Unfiltered dialogue', "Hear every voice clearly, not through Holly's hearing loss.", 'bool'], ['easyLook', 'Gentler composure', 'More forgiving when you must not react, and when you must not be seen.', 'bool'], ['dyslexic', 'Plainer typeface', '', 'bool']],
+      Access: [['guide', 'Objective marker', 'Auto points the way when a goal is new, when you seem stuck, and when you press Tab. Off leaves only Tab.', ['off', 'auto', 'always']], ['subtitles', 'Subtitles', 'Narration and speech. Captions from the glasses are part of the game and always shown.', 'bool'], ['captionSize', 'Text size', '', [0.8, 1.8, 0.05, pct]], ['captionBg', 'Text background', '', 'bool'], ['clearDialogue', 'Unfiltered dialogue', "Hear every voice clearly, not through Holly's hearing loss.", 'bool'], ['easyLook', 'Gentler composure', 'More forgiving when you must not react, and when you must not be seen.', 'bool'], ['dyslexic', 'Plainer typeface', '', 'bool']],
     };
     const draw = (tab: string) => {
       tabs.innerHTML = ''; rows.innerHTML = '';
@@ -257,17 +270,18 @@ export class Ui {
   choose(opts: string[]): Promise<number> {
     return new Promise((res) => {
       const el = h('div', 'choice');
-      const pick = (i: number) => { removeEventListener('keydown', key); el.remove(); this.g.input.enabled = true; this.g.input.lock(); this.promptEl.classList.remove('hide'); res(i); };
-      const key = (e: KeyboardEvent) => { const n = +e.key - 1; if (!this.g.paused && n >= 0 && n < opts.length) pick(n); };
+      const pick = (i: number) => { removeEventListener('keydown', key); this.clearChoice(); this.g.input.enabled = true; this.g.input.lock(); res(i); };
+      const key = (e: KeyboardEvent) => { if (this.choiceEl !== el) return removeEventListener('keydown', key); const n = +e.key - 1; if (!this.g.paused && n >= 0 && n < opts.length) pick(n); };
       opts.forEach((o, i) => { const b = h('button', '', `<kbd>${i + 1}</kbd>${esc(o)}`); b.onclick = () => pick(i); el.append(b); });
+      el.append(h('p', '', opts.length > 1 ? `Press ${opts.map((_, i) => i + 1).join(opts.length > 2 ? ', ' : ' or ')}` : 'Press 1'));
       addEventListener('keydown', key);
-      this.promptEl.classList.add('hide');
       this.root.append(el);
       this.choiceEl = el;
+      this.showHud();
     });
   }
   choiceEl: HTMLElement | null = null;
-  clearChoice() { this.choiceEl?.remove(); this.choiceEl = null; }
+  clearChoice() { this.choiceEl?.remove(); this.choiceEl = null; this.showHud(); }
 
   /** A sheet of paper. Resolves when it is put down. */
   read(html: string, cls = ''): Promise<void> {
@@ -292,11 +306,11 @@ export class Ui {
       const el = h('div', 'screen tab');
       el.innerHTML = `<div class="slab"><aside><h4>Sidenote Home</h4><div class="sp"><b>Speaker 1 (You)</b><small>First heard Dec 9</small></div><div class="sp hot"><b>${esc(o.hot ?? 'Speaker 2')}</b><small>Heard ${o.count} times<br>First heard ${esc(o.first)}</small></div><div class="sp"><b>Dale</b><small>First heard Dec 11</small></div><div class="sync"><i><b style="width:${o.sync}%"></b></i>${esc(o.syncText)}</div></aside><div class="log" tabindex="0" autofocus>${days
         .map((d) => `<div class="day">${esc(d.name)}</div>` + d.entries.map((e) => `<div class="e ${e.lo ? 'lo' : ''} ${e.key ? 'key' : ''}"><time>${e.t}</time><span>${e.who ? `<b>${esc(e.who)}</b>` : ''}${esc(e.text)}</span></div>`).join(''))
-        .join('')}</div></div><div class="hint">${o.need ? 'Scroll to read' : 'Press E to put it down'}</div>`;
+        .join('')}</div></div><div class="hint">${o.need ? 'Read down to the end: mouse wheel, or hold S' : 'Press E to put it down'}</div>`;
       const log = el.querySelector('.log') as HTMLElement, hint = el.querySelector('.hint')!;
       const t0 = performance.now();
       let ok = !o.need;
-      const check = () => { if (!ok && log.scrollTop + log.clientHeight > log.scrollHeight - 30) { ok = true; hint.textContent = 'Press E to put it down'; } };
+      const check = () => { if (!ok && log.scrollTop + log.clientHeight > log.scrollHeight - 30) { ok = true; hint.textContent = 'That is all of it. Press E to put it down'; } };
       log.addEventListener('scroll', check);
       setTimeout(check, 600);
       const out = (e: KeyboardEvent | MouseEvent) => {

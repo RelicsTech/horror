@@ -19,6 +19,8 @@ function lowPlaces(s: Stage) {
     p.forceCrouch = q.y < -0.4 && q.x > 2.95 && q.x < 8.6 && -q.z > 2.6 && -q.z < 5.7;
   });
 }
+/** the foot of the vault stairs */
+const VAULT = P(10.05, 12.6, VZ + 1.2);
 const patrol = [P(8.2, 9.2), P(8.2, 11.5), P(2.9, 11.4), P(2.9, 13.8), P(7.9, 13.8), P(8.2, 15.4), P(8.2, 11.5)];
 
 export const sunday: Chapter = {
@@ -44,7 +46,7 @@ export const sunday: Chapter = {
         await s.wait(0.8);
         s.go(s.say('hn.4.06'));
         g.screens.show('scr_tablet', Screens.sidenote('History complete', 'December 9 to January 15. 100% synced.', '', 1), 512, 340, 5);
-        s.task('Read the end of it');
+        s.task('Read the end of it', 'The tablet on the kitchen table');
         await s.use('tab', 'Sidenote tablet', 'Read the history', s.prop('tablet').node, { r: 0.24, reach: 2.2 });
         s.task(null);
         await s.move(P(3.0, 1.62), 0, -0.55, 0.6);
@@ -74,26 +76,26 @@ export const sunday: Chapter = {
         const g = s.g; browse(s, 'sun'); g.ui.hud(true); g.flags.quietCaps = true;
         if ((g.engine.post.u.uFade.value as number) > 0) { g.player.place(P(4.6, 2.0), 0); s.go(s.fade(0, 0.8)); }
         g.setGlasses(true, true); g.glassesLocked = false; s.free();
-        s.task('Get away from the wall');
+        s.task('Get away from the wall', 'Out to the hall. F for the flashlight.', P(5.9, 6.9, 1.2));
         await s.wait(1.4);
         await s.say('lo.4.05', { ...pa(AT.kitchen), gap: 1 });
         await s.zone('hall');
         await s.wait(0.8);
         await s.say('hn.4.03', { gap: 0.4 });
-        s.task('Get behind the wall', 'The cable had to come up from somewhere. The vault.');
+        s.task('Get behind the wall', 'The cables come up from the vault. Its door is at the far end of the switch room.', VAULT);
         const lowell = await s.actor('lowell');
-        await s.until(() => s.near(P(4.7, 7.0), 1.6) || g.level.current === 'switch');
+        await s.until(() => s.near(P(4.7, 7.0), 1.6) || g.level.current === 'switch' || g.level.current === 'vault'); // she may be well past the hall by the time he has loaded
         await s.say('lo.4.06', { ...pa(AT.paHall), gap: 0.8 });
         void g.amb.score('hunt', 0.4, 5);
         const h = new Hunter(s, lowell, patrol, () => caught(s));
         s.go(s.wait(1).then(() => s.say('lo.4.07', { ...pa(P(2.2, 7.6, 2.5)), gap: 0.5 })));
         await s.wait(5.5);
         await s.say('hn.4.04', { gap: 0.4 });
-        s.task('Take the glasses off', 'G');
+        s.task('Take the glasses off', 'Press G. The captions say where the speakers are, not where he is.', null);
         g.glassesLocked = false;
         await s.until(() => !g.caps.worn);
         g.glassesLocked = true;
-        s.task('Reach the vault stairs', 'Feel where he steps. C to crouch. The light gives you away.');
+        s.task('Reach the vault stairs', 'Far end of the switch room. Hold C to crouch, F for the light. Light and running give you away.', VAULT);
         await s.say('hn.4.07');
         s.go((async () => { await s.wait(9); await s.say('lo.4.08', { ...pa(AT.paNorth) }); await s.wait(14); await s.say('lo.4.09', { ...pa(AT.paEast) }); })());
         lowPlaces(s);
@@ -112,16 +114,17 @@ export const sunday: Chapter = {
         // he is overhead, looking for her
         let t = 2; const over = P(4, 9, 0.1);
         s.every((dt) => { if ((t -= dt) < 0) { t = 0.8 + Math.random() * 1.2; over.x += (Math.random() - 0.4) * 1.4; over.z += Math.random() * 0.9; over.x = THREE.MathUtils.clamp(over.x, 1, 9); over.z = Math.min(over.z, -5); g.feel(over.clone(), 0.7); } });
-        s.task('Follow the cable south');
+        s.task('Follow the cable south', 'Along the wall, all the way to the far end', P(2.8, 3.6, VZ + 0.7));
         s.look('v_ducts', 'Clay ducts', P(0.95, 16.8, VZ + 1.1), () => s.think('Every line in town came in through a hole the size of a coffee cup.'));
         s.look('v_reel', 'Cable reel', P(2.7, 13.2, VZ + 0.6), () => s.think("Dragged, not rolled. There's a clean track through the dust, and it goes both ways."), 'Look', 0.5);
         await s.until(() => s.near(P(2.0, 4.6), 2.2));
         s.think('The dust stops here. Somebody sweeps.');
         const panel = s.prop('vaultpanel').node;
+        s.task('Get past the loose panel', 'Hold to pull it away');
         await s.use('panel', 'Concrete panel', 'Pull it away', panel, { r: 0.45, offset: new THREE.Vector3(-0.05, 0.6, 0), hold: 2.4, onHold: (k) => { panel.position.x = 3.2 - k * 0.07 - Math.random() * 0.005; if (k < 0.02) void s.sfx('scrape', panel, 0.7); } });
         void s.sfx('scrape_big', panel, 0.8);
         await s.tween(1.1, (k) => { panel.position.set(3.13 - 0.22 * k, VZ, -3.6 - 0.95 * k); panel.rotation.y = 0.2 * k; });
-        s.task('Go through');
+        s.task('Go through', 'You crouch by yourself where it is low', P(5.2, 3.6, VZ + 0.5));
         await s.until(() => g.player.pos.x > 4.6);
         s.task(null);
         await s.wait(1.2);
@@ -130,7 +133,7 @@ export const sunday: Chapter = {
         s.look('a_floor', 'The floor past the bed', P(4.3, 5.2, VZ + 0.05), () => { g.flags.floor = true; s.think("The concrete is newer here. Smooth. He took his time with it. I know what's under it.", 5.4); }, 'Look', 0.35);
         s.look('a_bed', 'Bedding', P(5.2, 5.05, VZ + 0.1), () => s.think('Nine days. "That\'s a good long visit."'), 'Look', 0.4);
         const T = P(5.75, 4.72, VZ + 0.12);
-        s.task('Play the tape', 'You will need the glasses');
+        s.task('Play the tape', 'The announcement machine by the bed');
         await s.use('tape', 'Announcement machine', 'Press play', T, { r: 0.26 });
         void s.sfx('tape_on', T, 0.7); g.amb.point('hiss', 'loop/tape', T, 0.4, 0.8);
         g.glassesLocked = false;
@@ -146,7 +149,7 @@ export const sunday: Chapter = {
         await s.wait(1.4);
         g.flags.truth = true;
         await s.say('hn.4.05', { gap: 1.2 });
-        s.task('Climb');
+        s.task('Climb', 'The ladder at the end of the crawlway');
         await s.use('climb', 'Ladder', 'Climb', P(7.75, 3.95, VZ + 0.95), { r: 0.45, reach: 1.6 });
         s.task(null);
         g.player.forceCrouch = false;
@@ -171,6 +174,7 @@ export const sunday: Chapter = {
         if ((g.engine.post.u.uFade.value as number) > 0) s.go(s.fade(0, 0.8));
         g.world.dark(); g.world.lamps({ den: 1.2, lamp: 0.85, crawl: 0, vlt: 0 }); g.engine.torchOn = false;
         g.player.canCrouch = false;
+        s.task('Look around', 'You are behind the switchboard', null);
         const lowell = await s.actor('lowell');
         lowell.place(P(3.4, 3.4, 0.02), 0); lowell.root.rotation.y = 0; lowell.setPose('listen', 0); lowell.look = P(5.22, 0.24, 1.46); lowell.feel({ smile: 0.35 });
         s.look('d_led', 'Ledgers', P(8.2, 0.9, 1.4), () => g.ui.read(docs.denNotebook), 'Read', 0.4);
@@ -180,7 +184,7 @@ export const sunday: Chapter = {
         s.look('d_cans', 'Cans', P(8.19, 0.7, 0.45), () => s.think('Mine. All of them mine. I thought I was forgetting what I bought.'), 'Look', 0.3);
         await s.wait(2);
         s.think('Every jack on his side has a hole in it. Light comes through.');
-        s.task('Look through');
+        s.task('Look through', 'A pinhole in the back of the switchboard');
         await s.use('peep', 'Pinhole', 'Look through', P(7.2, 3.2, 1.4), { r: 0.3 });
         s.task(null);
         const back = g.player.pos.clone();
@@ -198,18 +202,20 @@ export const sunday: Chapter = {
         } finally { veil.remove(); g.engine.zoom = 1; g.expBias = 1; }
         g.player.pos.copy(back); g.player.fixedEye = null; s.free();
         await s.fade(0, 0.3);
-        s.task('Take his clip off the line');
+        s.task('Take his clip off the line', 'Two copper clips on pair 110. Hold.');
         await s.use('tap', 'Two copper clips on pair 110', 'Pull them off', s.prop('tap').node, { r: 0.16, hold: 1.3 });
         s.show('tap', false); void s.sfx('clip', undefined, 0.8);
         await s.wait(0.5);
         s.think('A tap loads the line. That was all. That was the whole reason.');
-        s.task('Use the lineman\'s phone');
+        s.task('Use the lineman\'s phone', 'Clip it on where his was');
         await s.use('butt', "Lineman's test phone", 'Clip on and lift', s.prop('buttset').node, { r: 0.18 });
         s.show('buttset', false); void s.sfx('clip', undefined, 0.6);
         s.task(null);
         await s.move(P(7.75, 2.95), 0, -0.55, 0.8, 1.05);
         g.player.canLook = true; g.player.lookLimit = [0, 1.2, -0.95, 0.3];
+        s.task('Dial 911');
         for (const [i, d] of ['9', '1', '1'].entries()) { await s.use('k' + i, 'Keypad', d, P(7.62, 3.42, 0.72), { r: 0.6 }); void s.sfx('dtmf_' + d, undefined, 0.5, { direct: true, gain: 0.12 }); g.feel(g.player.pos.clone(), 0.25); await s.wait(0.25); }
+        s.task(null);
         await s.wait(1.6);
       },
     },
@@ -232,7 +238,7 @@ export const sunday: Chapter = {
         for (let i = 0; i < 5; i++) { g.feel(P(7.75, 3.5, -2.6 + i * 0.4), 1.1); await s.wait(0.5); }
         // hold it shut
         void g.amb.score('call', 0.5, 6);
-        s.task('Hold the hatch shut', 'Keep the button down');
+        s.task('Hold the hatch shut', 'Look at the hatch and keep the mouse button or E down', P(7.75, 3.55, 0.06));
         let slack = 0, held = 0, push = 0, next = 1.5, over = false;
         const lift = 0.13;
         const H = P(7.75, 3.55, 0.06);
@@ -244,10 +250,10 @@ export const sunday: Chapter = {
           if (on) held += dt;
           hatch.rotation.x = -(slack * 0.6 + push * lift * (on ? 0.35 : 1));
           g.player.pitch += Math.sin(g.engine.time * 40) * push * 0.0016;
-          if (slack >= 1 && !over) { over = true; off(); g.ui.task(null); s.go(failSoon(s, 'hn.f.03')); }
+          if (slack >= 1 && !over) { over = true; off(); s.task(null); s.go(failSoon(s, 'hn.f.03')); }
         });
         await s.until(() => held > 1.2);
-        s.task('Hold the hatch shut. Keep talking.');
+        s.task('Hold the hatch shut', 'Keep the button down. Holly does the talking.', H);
         g.setGlasses(true); // to know what he says: she chooses to read him, once
         const hv: SayOpts = { at: P(7.75, 3.6, -0.3), muffle: 0.55, gain: 1.1, gap: 1 };
         await s.say('lo.4.10', hv);

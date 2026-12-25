@@ -23,10 +23,12 @@ export const after: Chapter = {
         await s.say('hn.5.01', { gap: 1.4 });
         await s.sit(s.at('seat'), 0, { s: 0.01, range: 1.45 });
         s.go(s.fade(0, 2)); await s.wait(2.2);
+        g.ui.hud(true);
+        s.task('Answer the phone');
         // the player is Cody now, at the console next to where she used to sit
         c.cad.ring = true; g.amb.point('ring', 'loop/ring', PHONE, 0.7, 1.4);
         await s.use('answer', '911, line 2', 'Answer', PHONE, { r: 0.34, reach: 2.2 });
-        g.amb.stopPoint('ring', 0.05); c.cad.ring = false; c.cad.line = true; c.cad.level = 0.8; void s.sfx('key', PHONE, 0.6, { direct: true });
+        s.task(null); g.amb.stopPoint('ring', 0.05); c.cad.ring = false; c.cad.line = true; c.cad.level = 0.8; void s.sfx('key', PHONE, 0.6, { direct: true });
         c.cad.call = { live: true, rows: [['ADDRESS', 'QUERYING'], ['NAME', ''], ['CLASS', ''], ['PHONE', '308-555-0110']] };
         const tr = g.ui.transcript();
         const cody: SayOpts = { direct: true, hidden: true, gap: 0.5 }, h: SayOpts = { fx: 'phone', direct: true, gap: 0.5 };
@@ -34,7 +36,7 @@ export const after: Chapter = {
         try {
           await L('co.5.01', 'Cody', cody);
           await L('h.4.02', 'Caller', h);
-          const back = async (right: string, wrong: string, oops: string) => { for (;;) { s.task('Say it back'); const i = await s.choose(right, wrong); if (i === 0) break; s.think(oops); await s.wait(1.6); } s.task(null); };
+          const back = async (right: string, wrong: string, oops: string) => { for (;;) { s.task('Say it back', 'Tell her what you heard', null); const i = await s.choose(right, wrong); if (i === 0) break; s.think(oops); await s.wait(1.6); } s.task(null); };
           await back('110 Exchange Street, Ardith', 'I can barely hear you, ma\'am', 'She came through. Every word.');
           c.cad.call.rows = [['ADDRESS', '110 EXCHANGE ST, ARDITH', true], ['NAME', 'KUCERA, H'], ['CLASS', 'RESIDENCE'], ['PHONE', '308-555-0110'], ['VERIFIED', 'CALLER 21:52']]; c.cad.pin = [0.63, 0.42];
           void s.sfx('keys', P(-0.3, 0.8, 1.1), 0.5, { direct: true });
@@ -88,6 +90,7 @@ export const after: Chapter = {
         g.player.yaw = 0; g.player.lookLimit = [0, 1.7, -0.95, 0.6];
         void s.go(g.amb.score('after', 0.45, 4));
         await s.fade(0, 3);
+        g.ui.hud(true);
         s.tag('meadowlark', P(2, -2, 1.6), 3); void s.sfx('bird', P(2, -3, 2), 0.7);
         await s.wait(3.4);
         const a: SayOpts = { actor: dale };
@@ -98,7 +101,7 @@ export const after: Chapter = {
         dale.look = P(3.1, 2.45, 0.8);
         await s.say('da.5.03', { ...a, gap: 0.8 });
         await s.say('h.5.02', { gap: 0.6 });
-        s.task('Read it to him');
+        s.task('Read it to him', 'The transcript on the table');
         await s.use('tr', 'Transcript', 'Read it out loud', P(3.4, 2.4, 0.82), { r: 0.45 });
         s.task(null);
         await s.read(transcript(true), 'mono');
@@ -114,7 +117,9 @@ export const after: Chapter = {
         await s.wait(1); await s.fade(0, 2);
         await s.say('hn.5.02', { gap: 1.4 });
         g.screens.show('scr_tablet', (cx, w, hh) => { cx.fillStyle = '#101317'; cx.fillRect(0, 0, w, hh); cx.fillStyle = '#fff'; cx.font = '600 34px "IBM Plex Sans"'; cx.fillText('SPEAKER 2', 36, 110); cx.fillStyle = '#b6bdc6'; cx.font = '400 22px "IBM Plex Sans"'; cx.fillText('Heard 304 times.', 36, 150); cx.strokeStyle = '#ff8a75'; cx.lineWidth = 2; cx.strokeRect(36, 220, 220, 60); cx.fillStyle = '#ff8a75'; cx.font = '600 22px "IBM Plex Sans"'; cx.fillText('Delete speaker', 60, 258); }, 512, 340, 5);
+        s.nudge(7, 'Delete Speaker 2', 'On the tablet. Hold.');
         await s.use('del', 'Speaker 2', 'Delete', s.prop('tablet').node, { r: 0.3, reach: 2.4, hold: 2.2 });
+        s.task(null);
         void s.sfx('chime', s.prop('tablet').node, 0.4);
         g.screens.show('scr_tablet', (cx, w, hh) => { cx.fillStyle = '#07080a'; cx.fillRect(0, 0, w, hh); }, 512, 340, 5);
         s.free();

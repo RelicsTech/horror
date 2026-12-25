@@ -10,7 +10,10 @@ async function answer(s: Stage) {
   const c = s.g.screens.cad;
   c.ring = true; c.line = false;
   s.g.amb.point('ring', 'loop/ring', PHONE, 0.7, 1.4);
+  s.g.ui.hud(true);
+  s.task('Answer the phone', 'Look at it, then click or press E');
   await s.use('answer', '911, line 2', 'Answer', PHONE, { r: 0.34, reach: 2.2 });
+  s.task(null);
   s.g.amb.stopPoint('ring', 0.05);
   void s.sfx('key', PHONE, 0.6, { direct: true });
   c.ring = false; c.line = true;
@@ -19,7 +22,7 @@ async function answer(s: Stage) {
 async function sayBack(s: Stage, right: string, wrong: string[], note: string) {
   const o = [right, ...wrong].map((t, i) => ({ t, k: (i * 7 + 3) % 5 })).sort((a, b) => a.k - b.k);
   for (;;) {
-    s.task('Say it back');
+    s.task('Say it back', 'Pick what the caller just told you', null);
     const i = await s.choose(...o.map((x) => x.t));
     if (o[i].t === right) break;
     s.think(note);
@@ -123,7 +126,7 @@ export const prologue: Chapter = {
         await s.say('h.p.14', { gap: 0.4 });
         const de = (id: string, text: string, h: number) => { g.audio.setHearing(h, 1.4); return s.say(id, { ...phone, direct: false, text, gain: 0.8 }); };
         await de('de.p.01', "I'm at [inaudible] [inaudible]", 0.42);
-        s.task('Say it back');
+        s.task('Say it back', 'As much of it as you caught', null);
         const i = await s.choose("You're at [        ]", '[        ]', 'You are where?');
         s.task(null);
         void i;
