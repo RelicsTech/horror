@@ -1,0 +1,229 @@
+# id | text | performance direction
+# Speaker = id prefix. hn = Holly narrating (statement, past tense), h = Holly aloud.
+
+## PROLOGUE
+ib.p.01 | Merrill, four-twelve. Tell Cody that was the least dramatic cow I ever met. She's back in. I'm clear. | amused, over a police radio, relaxed
+h.p.01 | Four-twelve clear at one thirty-four. He can hear you, Marcus. He's blushing. | dry, warm, professional radio voice
+co.p.01 | I said livestock. I said possible livestock in the road. | defensive, embarrassed, young
+h.p.02 | You said, unknown large animal, hostile. | deadpan, enjoying it
+co.p.02 | It was looking at the guy's truck! | laughing at himself
+co.p.03 | Can I ask you something? When you repeat it all back to them. The address, and what they said. The computer's already got it. | curious, sincere
+h.p.03 | That's not for the computer. | quiet, simple
+h.p.04 | Somebody calls here, it's the worst night of their life, and they're talking into a piece of plastic. You say it back so they know it landed somewhere. That's most of the job, Cody. Say it back. | gentle, matter of fact, teaching
+h.p.05 | Nine-one-one, what's the address of your emergency? | calm, clear, practiced
+wa.p.01 | Yes, hello. It's Walter Dietz, out on Road Nine. Four four one, Road Nine. It's beeping again. | elderly, apologetic, slow
+h.p.06 | Four four one, Road Nine. Okay, Walter, I've got you. What's beeping? | warm, steady
+wa.p.02 | The oxygen. Marjorie's machine. She's, no, she's fine, she's sitting right here. She's telling me not to bother you. | flustered, fond
+h.p.07 | Is she breathing all right? Is she talking to you like normal? | calm, attentive
+wa.p.03 | Well, she's calling me a name. So, yes. | sheepish, dry
+h.p.08 | That's a good sign. Look at the front of the machine for me. Is the light green, or is it yellow? | smiling, patient
+wa.p.04 | It's yellow. | peering, uncertain
+h.p.09 | Yellow's just the filter. There's a little door on the side. Take it out, shake it off, and put it back. | patient, reassuring
+wa.p.05 | Well, I'll be. It's green. You told me that last time, didn't you. | relieved, embarrassed
+h.p.10 | And I'll tell you next time. Go to bed, Walter. Tell Marjorie hi. | fond
+co.p.04 | You didn't send anybody. | puzzled
+h.p.11 | He didn't need an ambulance. He needed somebody to pick up. | simple
+h.p.12 | Ugh. My ear's doing that thing again. It's like I've got half a swimming pool in there. | annoyed, distracted
+co.p.05 | You want me to take the next one? | concerned
+h.p.13 | No. I've got it. | brisk
+h.p.14 | Nine-one-one, what's the address of your emergency? | calm, practiced
+de.p.01 | I'm at the exchange. The old phone exchange, in Ardith. | whispering, terrified, trying to be clear
+h.p.15 | Ma'am, I'm having trouble hearing you. Can you speak up for me? | calm, firm
+de.p.02 | No. He'll hear me. There's a man living in the wall. | whispering, urgent
+h.p.16 | Is somebody there with you? Just say yes or no. | low, controlled, worried
+de.p.03 | My husband says there's nobody. He said it's mice. I came to prove it to him. | whispering, angry and scared, close to tears
+h.p.17 | I need you to tell me where you are. Give me a street. Give me anything. | straining, urgent
+de.p.04 | He talks. He's been talking to me for months. He's on the line. He's listening to me right now. | whispering fast, panicking
+h.p.18 | Ma'am? Ma'am, say it again. Say it one more time. | desperate, breaking composure
+co.p.06 | Holly, I've got Marcus rolling to the address on the screen. Holly? | worried, quick
+co.p.07 | Holly. Can you hear me? | frightened
+hn.p.01 | Sixteen years. I could tell you what kind of floor somebody was standing on. | reflective, flat, tired
+hn.p.02 | That was the last call I ever took. | quiet, final
+
+## THURSDAY
+hn.1.01 | For the record. My name is Holly Kucera. I'm forty-one. I lost my hearing fourteen months ago, over about nine days. | giving a formal statement, composed, dry
+hn.1.02 | What's left is mostly vowels. You'd be surprised how much of a person is consonants. | wry, thoughtful
+hn.1.03 | I bought the old telephone exchange in Ardith at a county auction. Nobody else bid. I told my sister it was the price. | matter of fact, hiding something
+hn.1.04 | The glasses had been on back order since before Thanksgiving. | plain
+hn.1.05 | The switchboard was built into the wall. The man from the county said I could tear it out. I said absolutely not. | fond, slightly rueful
+hn.1.06 | The base station had come first. It sat on my shelf for five weeks, blinking. As far as I knew, all it did was listen for the smoke alarm. | dry, a little ominous
+sn.1.01 | Hi! I'm Sidenote. I put words to the world around you. | cheerful friendly product assistant
+sn.1.02 | First, let's find your voice. Please read the sentence on the screen. | cheerful, patient product assistant
+h.1.01 | The north wind and the sun were arguing about which of them was stronger. | reading aloud, self-conscious
+sn.1.03 | Lovely. You're Speaker One. | pleased product assistant
+sn.1.04 | Sounds show up where they come from. Let's try it. Follow the arrow. | encouraging product assistant
+h.1.02 | Huh. | small, amazed laugh of breath
+hn.1.07 | Fourteen months. And there was my kettle. I stood there like an idiot and watched it say so. | moved, laughing at herself
+st.1.01 | There she is! Oh my God, look at you. You look like a librarian who solves murders. | delighted, teasing
+h.1.03 | Okay. Say something with your hand over your mouth. | eager, testing
+st.1.02 | You still owe me forty dollars for the dog. | mumbled, mischievous
+h.1.04 | I paid you for the dog. | instant, deadpan
+st.1.03 | Oh my God. It works. Holly, it works! | voice catching, thrilled
+st.1.04 | Okay. So now that you can't pretend you didn't catch it. When are you coming home? | light, but meaning it
+h.1.05a | I am home, Steph. I've got a deed and everything. | mild, closing the subject
+h.1.05b | When it thaws. Maybe. Ask me when it thaws. | evasive, softer
+st.1.05 | You live in a phone company. In a town with one street. When you said you needed a change, I thought, like, bangs. | exasperated, funny
+st.1.06 | It's that call. Isn't it. You know that wasn't, okay. Okay. I said I wouldn't. | gentle, stopping herself
+h.1.06 | Then don't. | quiet, not unkind
+st.1.07 | Can you turn that down, though? I can barely hear you over it. | casual
+h.1.07 | Turn what down? | puzzled
+st.1.08 | The TV, or the radio, or whatever. There's some guy talking. | offhand
+h.1.08 | I don't have a TV. | slow, flat
+st.1.09 | Huh. Must be on my end. Okay. Love you. Wear your stupid glasses. | dismissing it, affectionate
+da.1.01 | Evening! I brought you the, sorry. Evening. I brought you the other heater. | shouting at first, then embarrassed and lower
+h.1.09 | You don't have to shout, Dale. It doesn't help. Just let me see your face. | patient, has said this before
+da.1.02 | Right. Sorry. My wife used to say I talk like I'm on a tractor. | awkward, trailing off
+da.1.03 | It's supposed to hit nine below on Saturday, with ice ahead of it. If these old lines come down, you'll be dark a week. | practical, gruff
+da.1.04 | You give any thought to that frame back there? Fella in Grand Island gives good money for copper. I could have it out in a weekend. | casual, a bit too casual
+h.1.10a | I'm keeping it. I like it. | pleasant, firm
+da.1.05a | It's a lot of wire to like. | dry, disappointed
+h.1.10b | What's your hurry with it? | mild, curious
+da.1.05b | No hurry. I just hate to see a thing sit there. | guarded
+da.1.06 | Eleven weeks. Eleven weeks and she hasn't looked behind one damn thing in this place. | muttering to himself, back turned, bitter
+da.1.07 | All set. You call if you need anything. Or, text. You know what I mean. | awkward, kind
+da.1.08 | Sitting right on top of it. | muttering, low, walking away
+hn.1.08 | I hadn't told him about the glasses. People will say anything to the back of a deaf woman's head. I'd spent a year wondering what. | dry, cold
+lo.1.01 | Test. Test. | soft, neutral, a telephone man checking a line
+hn.1.09 | I figured it was the glasses. Some setup thing. | shrugging it off
+lo.1.02 | There's the tap. | soft, conversational, to himself
+hn.1.14 | There was no one there. There was nobody anywhere. I checked the closet, which I'm not proud of. | dry, uneasy
+lo.1.03 | Goodnight, Holly. | very soft, tender, close
+hn.1.10 | I had the keys in my hand. I want that written down. I'm not stupid. | firm, defensive
+hn.1.11 | But nobody in Ardith had said that name to me. Not once in eleven weeks. Denise Rezek ran the village office out of my front room. And the night I went deaf, somebody called me from this building. | low, deliberate, telling the thing she has been holding back
+hn.1.12 | They got here in nineteen minutes, and it was empty. So everybody decided the address on my screen was wrong, and the right one was in the part I couldn't hear. | controlled, guilt underneath
+hn.1.13 | Whoever was in there knew her. If I called it in, he'd go quiet, and we'd have an empty building again. So I went back inside. | steady, decided
+lo.1.04 | Cold out. You'll catch your death. | soft, fatherly
+
+## FRIDAY
+ib.2.01 | Holly Kucera. Eight years you've been in my ear, and I'd have walked right past you at the Hy-Vee. | warm, grinning
+h.2.01 | You're shorter than you sound. | deadpan, fond
+ib.2.02 | I get that a lot. Mostly from you. | chuckling
+ib.2.04 | I walked every foot of this place that night. Flashlight, dog, the whole bit. There was a chair, and some mouse droppings. | more serious, remembering
+h.2.03a | There's somebody in there, Marcus. Right now. I've got him on the captions. | low, urgent, controlled
+ib.2.10 | Stay by the car. | instantly serious
+ib.2.11 | I knocked on every wall in there. I went down in that vault with a pry bar. There's nobody, Holly. There's dust down there older than me. | out of breath, sorry
+ib.2.12 | Those things ever get it wrong? Pick up a radio, or a neighbor? | careful, kind
+h.2.07 | I don't have neighbors. | flat
+ib.2.13 | I'm off at six. I'll come sit out here tonight. Don't argue with me. | firm, caring
+h.2.03b | Who was the last person who really knew the building? | casual, probing
+ib.2.05 | That'd be Lowell Pruss. The switchman. Ran it alone for the last ten years, till they cut over to Kearney. Then he was just sort of gone. Somebody said Arizona. People around here say Arizona like it's heaven. | thinking back, wry
+ib.2.06 | What are you looking for, Holly? | gentle, direct
+h.2.04 | The other end of the line. | quiet
+ib.2.07 | The state lab had that recording for six weeks. Filters, the works. Nobody could pull an address off it. Not you, not anybody. | kind, has said it before
+h.2.05 | I was the one on the phone. | quiet, immovable
+ib.2.08 | And Dale? He treating you okay? | careful
+h.2.06 | He brings me heaters. | noncommittal
+ib.2.09 | Yeah. He pours a concrete slab the week after his wife goes missing, and he brings people heaters. Judge wouldn't sign for it. I've dug that thing up a hundred times, Holly. In my sleep. | bitter, tired
+hn.2.01 | He believed me enough to look. That's more than most people get. | grateful, flat
+hn.2.02 | There was an old phone jack by the front counter. Line one-ten. If that call came from anywhere, it came through that. | focused
+hn.2.03 | Every phone in Ardith used to come to this wall. Two wires each. You put a tone on one end, and you walk the wall until you hear it. I couldn't hear it. But I had something on my face that could. | explaining, quietly pleased
+hn.2.04 | Somebody had strapped line one-ten across to a house. Route two. Rezek. | slow, putting it together
+hn.2.07 | The jumper was clean. Everything else on that wall had forty years of dust on it. I noticed that. I want to be honest about it. I noticed, and I didn't think. | self-reproach, precise
+hn.2.05 | So I made supper. I put Denise's picture where he could see it. And I didn't look up. | tense, controlled
+lo.2.01 | That's a good picture of her. That's the county fair. | soft, wistful
+lo.2.02 | Thirty-one years I kept this town talking. You'd be in on a line, testing it, and you'd hear them. You couldn't not hear them. Who was drinking. Who was sick, and hadn't told anybody. | soft, confiding, an old man reminiscing
+lo.2.03 | And nobody ever once said, who's there. | quiet, hurt
+lo.2.04 | She was kind to me, Denise. She'd leave half her sandwich on the counter, in the wax paper. Never said a word about it. | tender
+lo.2.05 | He had a way of saying her name, Dale did. Like a man calling a dog. | low, disapproving
+lo.2.06 | I was on the line that night. When she called you. | barely above a whisper, a confession
+lo.2.07 | I heard all of it. I heard you, too. You had a lovely voice. Say it one more time, you said. | soft, admiring
+lo.2.08 | I've wanted to tell somebody. And then here you come. The one person on God's earth I could tell. | moved, grateful, unsettling
+lo.f.01 | Holly? | soft, suddenly alert
+lo.f.02 | No. No, I talk too much. | withdrawing, soft
+hn.f.01 | No. I didn't look. If I'd looked, he would have stopped. | correcting the record, tense
+hn.f.02 | I kept my eyes on what I was doing. Sixteen years of not reacting. It's the only thing I was ever really good at. | dry, tense
+hn.f.03 | That's not how it went. Let me start that part again. | correcting herself, steady
+hn.2.06 | One of the jacks had a light in it. And then it didn't. | very quiet, frightened
+
+## SATURDAY
+da.3.01 | I'm going to be straight with you. I want to open up that wall. The one behind the switchboard. | blunt, nervous, determined
+da.3.02 | I'll fix it after. I'll plaster it. I'll paint it whatever you want. | pleading a little
+h.3.02a | Why that wall? | wary
+da.3.03 | Because I've been through everything else. | raw, tired
+h.3.02b | Tell me about Denise. | quiet, direct
+da.3.04 | What'd they tell you? They tell you about the slab? | bristling, hurt
+da.3.05 | It's for the combine. I'd had the truck booked since August. I poured it because I didn't know what else to do with my hands. | cracking, controlled
+h.3.01 | Not today, Dale. | firm, not unkind
+da.3.06 | You know what people think I am. You're about the only one in this town who looks at me when I talk. And you have to. | hurt, wry, quiet
+da.3.07 | I told her it was mice. That's the last thing I ever said to her. | broken, muttering, outdoors, back turned
+da.3.08 | I'll leave this here. In case you change your mind. | gruff, resigned
+hn.3.01 | The ice came in about four. By six you could hear the, well. I'm told you could hear the trees breaking. | dry, bleak
+lo.3.01 | There she goes. That'll be the Miller Road feeder. | mild, knowledgeable, in the dark
+lo.3.02 | There's a generator in the power room. If you could hear me, I'd tell you. Fuel, then choke, then the key. She floods if you rush her. | soft, helpful, patient
+hn.3.05 | He was in front of me. Then he was behind me. I remember thinking, he's fast, for an old man. | uneasy, retrospective
+lo.3.08 | There. That's got it. | pleased, soft
+lo.3.03 | I saw where he put it, you know. Third bay from the door, behind the blank plate. He thought nobody would ever open it. | soft, conspiratorial, sad
+lo.3.04 | I never had the heart to look. | sighing, false
+hn.3.02 | Denise's purse. Her license. Her wedding ring, folded up in a co-op receipt with Dale's name on it. | flat, shaken
+hn.3.06 | Fourteen months behind a steel plate, and there wasn't any dust on it. I'll come back to that. | dry, grim
+hn.3.03a | I sent it. I'd put people in the back of a car with my voice before. It never felt like anything until later. | hollow
+hn.3.03b | I didn't send it. I'd put people in the back of a car with my voice before. I wanted to be sure. | careful, firm
+lo.3.05 | That's right. That's the right thing. | soft, satisfied
+lo.3.06 | You're careful. I like that you're careful. But he'll be back for that wall, Holly. | soft, a shade of pressure
+lo.3.07 | It'll be better when he's gone. It'll be just us, and the wires. | content, intimate
+hn.3.04 | That was the first time I wondered who he thought he was talking to. | slow, chilled
+
+## SUNDAY
+hn.4.06 | Sunday the tower was down. No bars, no roads. The generator was holding. And the base station had finally finished sending me its five weeks. | plain, dread underneath
+hn.4.01 | He was in the wall when I took them out of the box. He heard the whole setup. Every word he'd said to me since Thursday, he said because he knew I could read it. | slow horror, precise
+lo.4.01 | You've gone very still. | soft, amused
+lo.4.02 | You got to the end, didn't you. | gentle
+lo.4.03 | You never looked at me once, all week. Nobody's that deaf, Holly. It was the nicest thing. The both of us, pretending. | tender, delighted, terrible
+h.4.01 | Where is she? | low, steady, shaking underneath
+lo.4.04 | She's home. Same as you. | kind, final
+hn.4.02 | No cell. No lights. One working phone line in that building, and it was wherever he was. | clipped, thinking fast
+hn.4.03 | Front room, nine paces. Bedroom, five. The hall behind them, sixteen. I'd walked it a hundred times, and I'd never added it up. | realising, quiet
+lo.4.05 | I'm in the kitchen, Holly. Come and sit down. | pleasant, over a loudspeaker
+lo.4.06 | Don't go down there. The steps are bad. | concerned, over a loudspeaker
+lo.4.07 | I'm right behind you. | soft, close, over a loudspeaker
+lo.4.08 | You're only frightening yourself. | patient, over a loudspeaker
+lo.4.09 | Where have you got to? | sing-song, mild, first hint of anger, over a loudspeaker
+hn.4.04 | They told me where the sound was. They didn't tell me where he was. So I took them off. | decisive, quiet
+hn.4.07 | You can feel a building, if you stop trying to hear it. | very quiet, steady
+de.4.01 | He lets me use the machine. He thinks I'm doing the announcements for him. The number you have reached. | hoarse, low, dry humor, exhausted
+de.4.02 | I could hear them that night. The deputies. I could hear the dog. I was six feet away with his hand on my mouth. | hoarse, controlled anger
+de.4.03 | Dale was here today. He stood right on the other side and said my name. He said it the way he does when he's lost his glasses. | breaking, loving
+de.4.05 | I did get through to somebody. There was a woman. She couldn't hear me. It wasn't her fault. When he's on the line it drags it down to nothing. You could hear her trying. | kind, weak, certain
+de.4.04 | If somebody finds this. Tell him it wasn't mice. Tell him I'm not mad. Tell him I hate the yellow. He'll laugh. | weak, smiling, crying
+hn.4.05 | I'd been carrying that for fourteen months. She set it down for me in nine seconds. | barely holding together
+hn.4.08 | He was sitting at my table. In my chair. Talking to my shelf. | whispered, chilled
+h.4.02 | I'm at the exchange. The old phone exchange, in Ardith. One-ten Exchange Street. | whispering, terrified, precise
+h.4.03 | My name is Holly Kucera. I used to work for you. I'm deaf. I can't hear you. I don't know if anybody's there. | whispering, voice shaking
+h.4.04 | There's a man living in the wall. His name is Lowell Pruss. He killed Denise Rezek. She's here. She's been here the whole time. | whispering, steadying as she reports
+h.4.05 | I'm not going to hang up. I'm just going to keep talking. So if you're there, stay there. | whispering, pleading, brave
+lo.4.10 | Holly. Hang up the phone, sweetheart. | gentle, ordinary, muffled behind a hatch
+lo.4.11 | There's nobody there. You're talking to nobody. I know just how that is. | gentle, sad
+lo.4.12 | Thirty-one years I listened to every one of them. I only ever wanted somebody to say it back. | cracking, pitiable
+h.4.06 | I heard you, Lowell. I read every word. | steady, cold, full voice
+h.4.07 | I'm still here. It's Holly. I'm still here. | crying, holding on
+h.4.08 | One-ten Exchange Street. I'm still here. | exhausted, whispering
+
+## AFTER
+co.5.01 | Nine-one-one, what's the address of your emergency? | calm, practiced young dispatcher
+co.5.02 | The old phone exchange, in Ardith. One-ten Exchange Street. Okay. I've got you. | calm, saying it back
+co.5.03 | Holly? Holly, it's Cody. It's Cody. I've got Marcus rolling, he's eleven minutes out. | shocked, urgent
+co.5.04 | Okay. You can't hear me. Okay. I'm going to say it back anyway. | voice shaking, deciding
+co.5.05 | There's a man in the wall. Lowell Pruss. Denise Rezek is there. I've got it. I've got all of it, Holly. | steady, thick with emotion
+co.5.06 | I'm not hanging up either. | quiet, fierce
+co.5.07 | Six minutes. I'm still here. | soft, steady
+co.5.08 | He's on your street. He's on your street, Holly. You're doing so good. | urgent, tender
+co.5.09 | They're through. They've got you. Okay. Okay. | relief, breaking into tears
+co.5.10 | Merrill clear. Seven-oh-four. | trying to be professional, voice wrecked
+hn.5.01 | They gave me the recording. I had the glasses read it to me. Then I had them read it to me again. | quiet, full
+da.5.01 | I'm not shouting, am I? | gentle, self-conscious
+h.5.01 | You're doing fine. | warm
+da.5.02r | Nine hours I sat in that room, with Marcus asking me where I put her. I'd have sent it, too. If I was you. | heavy, forgiving
+da.5.02n | You could have told them it was me. Everybody else did. | quiet, grateful
+da.5.03 | They're going to play that tape at the trial. I don't want to hear it there first. | bracing himself
+h.5.02 | I can read it to you. | gentle
+h.5.03 | Tell him it wasn't mice. Tell him I'm not mad. Tell him I hate the yellow. | reading softly, careful
+da.5.04 | She picked the yellow. | laughing and crying at once
+hn.5.02 | Lowell Pruss hasn't said one word since they brought him up. Not to his lawyer, not to anybody. I suppose he's waiting for someone who can't hear him. | dry, at peace, cold
+
+## AMBIENT (Lowell, evenings)
+lo.a.01 | That one sticks. You have to lift it. | soft, helpful
+lo.a.02 | You haven't rung your sister. | mild
+lo.a.03 | I'd have fixed that for you, that drip. | mild, regretful
+lo.a.04 | Don't sit in the dark, Holly. | soft
+lo.a.05 | She hummed when she did the books. You don't hum. | fond, noticing
+lo.a.06 | That's a good coat. You want to hang it up. | mild
