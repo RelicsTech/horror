@@ -180,3 +180,5 @@ input[type='range']::-moz-range-thumb { width: 15px; height: 15px; border: 0; bo
 .transcript p.old { opacity: 0.32; }
 .transcript b { font-size: 0.66em; letter-spacing: 0.07em; color: var(--dim); display: block; }
 @media (prefers-reduced-motion: reduce) { .cap, .subs p, .screen, .card { transition: none; } }
+
+.needclick { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); font-size: 17px; padding: 0.4em 0.9em; background: rgba(8, 10, 12, 0.7); border-radius: 3px; pointer-events: none; }

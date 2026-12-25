@@ -51,6 +51,8 @@ export class Game {
   /** story switches */
   glassesLocked = false;
   expBias = 1;
+  /** seconds the browser has gone without giving us the mouse */
+  private unheld = 0;
   private mirror: THREE.Object3D | null = null;
   paused = true;
   playing = false;
@@ -189,6 +191,8 @@ export class Game {
       this.ui.prompt(this.use.current, this.use.progress);
       this.doors.update(dt);
       this.composure.update(dt);
+      this.unheld = this.input.locked || this.ui.busy || document.pointerLockElement ? 0 : this.unheld + dt;
+      this.ui.needClick(this.unheld > 0.8);
       // costs a second look at the room, so only from inside the bathroom or its doorway
       const q = this.player.pos; if (this.mirror) this.mirror.visible = q.x > 9.6 && q.x < 12.5 && q.z < -7.2 && q.z > -10.6 && q.y > -0.5 && this.settings.quality !== 'low';
       for (const f of this.ticks) f(dt);

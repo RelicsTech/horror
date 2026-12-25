@@ -36,13 +36,14 @@ async function boot() {
 
   const title = async () => {
     await d.stop();
+    g.input.unlock();
     g.paused = true;
     if (g.level.def.name !== 'exchange') { const b = g.ui.loading('Loading'); await g.setLevel('exchange', ['living']); b.done(); }
     g.titleShot();
     void g.amb.score('title', 0.5, 3);
     const [save, meta] = await Promise.all([g.saves.read(), g.saves.meta()]);
     const el = g.ui.title(save ? { label: save.data.label, recovered: save.recovered } : null, meta);
-    const begin = (f: () => Promise<void>) => { void g.audio.resume(); g.ui.closeAll(); el.style.pointerEvents = 'none'; void f(); };
+    const begin = (f: () => Promise<void>) => { void g.audio.resume(); g.ui.closeAll(); g.input.lock(); /* now, while the click still counts; loading may outlast it */ el.style.pointerEvents = 'none'; void f(); };
     g.ui.onMenu = {
       cont: () => begin(async () => { const s = await g.saves.read(); await d.play(s ? { save: s.data } : { chapter: 'prologue' }); }),
       fresh: () => begin(async () => { await g.saves.clear(); await d.play({ chapter: 'prologue' }); }),

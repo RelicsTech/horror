@@ -60,6 +60,12 @@ export class Ui {
     this.taskEl.innerHTML = esc(text) + (sub ? `<small>${esc(sub)}</small>` : '');
     this.taskEl.classList.add('on');
   }
+  private clickEl: HTMLElement | null = null;
+  needClick(on: boolean) {
+    if (on === !!this.clickEl) return;
+    if (on) this.root.append((this.clickEl = h('div', 'needclick', 'Click to look around')));
+    else { this.clickEl!.remove(); this.clickEl = null; }
+  }
   saved() {
     this.saveEl.classList.add('on');
     setTimeout(() => this.saveEl.classList.remove('on'), 1900);

@@ -11,6 +11,7 @@ asr = None
 # where Denise's line drops out in the prologue: word ranges the caller never got through (see src/story/prologue.ts)
 DROP = {'de.p.01': [(2, 99)], 'de.p.02': [(2, 3), (5, 99)], 'de.p.03': [(2, 99)], 'de.p.04': [(1, 2), (4, 6), (10, 17)]}
 soft = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
+def save(): json.dump(meta, open(J, 'w'), separators=(',', ':')); json.dump(seen, open(ST, 'w'))
 def rms_env(y, hop): n = len(y) // hop; return np.sqrt((y[:n * hop].reshape(n, hop) ** 2).mean(1) + 1e-12)
 for f in sorted(glob.glob(W + '/raw/*.wav')):
     id = os.path.basename(f)[:-4]
@@ -35,5 +36,5 @@ for f in sorted(glob.glob(W + '/raw/*.wav')):
         m = np.convolve(m, np.ones(960) / 960, 'same'); h = signal.sosfilt(signal.butter(2, [300, 2600], 'bp', fs=SR, output='sos'), np.random.default_rng(1).standard_normal(len(x))) * .02; x = q * m + h * (1.4 - m)
     b = io.BytesIO(); sf.write(b, x.astype(np.float32), SR, format='WAV', subtype='FLOAT'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '72k', f'{OUT}/{id}.mp3'], input=b.getvalue(), check=True)
     en = rms_env(signal.sosfilt(signal.butter(2, [150, 4000], 'bp', fs=SR, output='sos'), x), SR // 30); en = np.clip((en / (np.percentile(en, 95) + 1e-6)) ** .7 * 9, 0, 9).round().astype(int)
-    meta[id] = dict(d=round(D, 2), env=''.join(map(str, en)), w=[int(v * 100) for v in t]); seen[id] = [os.path.getmtime(f), L[id]]; print(id, round(D, 2), 'matched', len(known), '/', len(ws), flush=True)
-json.dump(meta, open(J, 'w'), separators=(',', ':')); json.dump(seen, open(ST, 'w')); print(len(meta), 'lines,', round(sum(m['d'] for m in meta.values())), 's')
+    meta[id] = dict(d=round(D, 2), env=''.join(map(str, en)), w=[int(v * 100) for v in t]); seen[id] = [os.path.getmtime(f), L[id]]; save(); print(id, round(D, 2), 'matched', len(known), '/', len(ws), flush=True)
+save(); print(len(meta), 'lines,', round(sum(m['d'] for m in meta.values())), 's')
