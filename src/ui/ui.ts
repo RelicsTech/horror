@@ -11,17 +11,14 @@ const h = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = '') =
 };
 export const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
 
-export interface LogEntry { t: string; who?: string; text: string; key?: boolean; lo?: boolean }
-export interface LogDay { name: string; entries: LogEntry[] }
 
 /** Everything drawn over the picture. HTML, so text stays sharp, scalable and readable by assistive tech. */
 export class Ui {
   private promptEl = h('div', 'prompt', '<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="3"/><circle class="p" cx="22" cy="22" r="18" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="113.1" stroke-dashoffset="113.1"/></svg><span></span>');
   private ring = this.promptEl.querySelector('.p') as SVGCircleElement;
   private promptTxt = this.promptEl.querySelector('span')!;
-  private taskEl = h('div', 'task');
+  readonly taskEl = h('div', 'task');
   private saveEl = h('div', 'save', 'Checkpoint');
-  private battEl = h('div', 'batt');
   private cardEl = h('div', 'card');
   private stack: HTMLElement[] = [];
   private lastPrompt = '';
@@ -30,7 +27,7 @@ export class Ui {
   resumeGame: () => void = () => {};
 
   constructor(private g: Game, private root: HTMLElement) {
-    root.append(this.promptEl, this.taskEl, this.saveEl, this.battEl, this.cardEl);
+    root.append(this.promptEl, this.taskEl, this.saveEl, this.cardEl);
     this.hud(false);
     // text is laid out for a 1500 x 860 window and grows with bigger ones
     const fit = () => document.documentElement.style.setProperty('--ui', Math.min(2.6, Math.max(1, Math.min(innerWidth / 1500, innerHeight / 860))).toFixed(3));
@@ -52,7 +49,7 @@ export class Ui {
   private showHud() {
     const on = this.hudOn && !this.covered;
     this.root.classList.toggle('nohud', !on);
-    this.promptEl.classList.toggle('hide', !on || !!this.choiceEl);
+    this.promptEl.classList.toggle('hide', !on);
   }
   prompt(u: Usable | null, prog: number) {
     const key = u ? `${u.label}|${u.verb}|${u.hold ? 1 : 0}` : '';
@@ -83,10 +80,6 @@ export class Ui {
   saved() {
     this.saveEl.classList.add('on');
     setTimeout(() => this.saveEl.classList.remove('on'), 1900);
-  }
-  battery(p: number | null) {
-    this.battEl.classList.toggle('on', p !== null);
-    if (p !== null) { this.battEl.textContent = `Glasses ${Math.round(p)}%`; this.battEl.classList.toggle('low', p < 25); }
   }
   async card(title: string, sub: string, hold = 3) {
     this.cardEl.innerHTML = `<div><h2>${esc(title)}</h2><p>${esc(sub)}</p></div>`;
@@ -177,7 +170,7 @@ export class Ui {
   private chapters() {
     const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(460px * var(--ui)),92vw)"><h2>Chapters</h2><div class="menu"></div></div>`);
     const m = el.querySelector('.menu')!;
-    for (const [id, n] of [['prologue', 'Console 3'], ['thursday', 'Thursday'], ['friday', 'Friday'], ['saturday', 'Saturday'], ['sunday', 'Sunday'], ['after', 'After']]) {
+    for (const [id, n] of [['cut', 'The Cut'], ['exc', 'The Exchange'], ['rt2', 'Route 2'], ['end', 'The Other End'], ['brg', 'Mill Creek'], ['morn', 'Morning']]) {
       const b = h('button', '', n); b.onclick = () => { this.close(el); this.onMenu.chapter(id); }; m.append(b);
     }
     const b = h('button', '', 'Go back'); b.style.marginTop = '14px'; b.onclick = () => this.close(el); m.append(b);
@@ -205,14 +198,14 @@ export class Ui {
   }
 
   controls() {
-    const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(560px * var(--ui)),92vw)"><h2>Controls</h2><div class="keys">
+    const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(860px * var(--ui)),92vw)"><h2>Controls</h2><div class="pair"><div><h3>On foot</h3><div class="keys">
       <kbd>W A S D</kbd><span>Walk</span><kbd>Mouse</kbd><span>Look</span><kbd>Click or E</kbd><span>Use, pick up, hold</span><kbd>Shift</kbd><span>Walk faster</span>
-      <kbd>C</kbd><span>Crouch, where there is room to</span><kbd>G</kbd><span>Glasses on or off</span><kbd>F</kbd><span>Flashlight</span><kbd>Tab</kbd><span>What to do next, and where</span><kbd>1 2 3</kbd><span>Choose what to say</span><kbd>Esc</kbd><span>Pause</span></div><div class="foot"><button>Go back</button></div></div>`);
+      <kbd>C</kbd><span>Crouch, where there is reason to</span><kbd>G</kbd><span>Glasses on or off</span><kbd>F</kbd><span>Flashlight</span><kbd>Tab</kbd><span>What to do next, and where</span><kbd>Esc</kbd><span>Pause</span></div></div><div><h3>In the truck</h3><div class="keys"><kbd>W</kbd><span>Go</span><kbd>S</kbd><span>Brake, then reverse</span><kbd>A D</kbd><span>Steer</span><kbd>Space</kbd><span>Handbrake</span><kbd>E</kbd><span>Get in or out, when stopped</span><kbd>R</kbd><span>Back onto the road, when stuck</span></div></div></div><div class="foot"><button>Go back</button></div></div>`);
     (el.querySelector('.foot button') as HTMLElement).onclick = () => this.close(el);
     this.page(el);
   }
   about() {
-    const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(640px * var(--ui)),92vw)"><h2>About</h2><p>A story about a woman who was paid to listen, and a man who wasn't.</p><p>Contains: a stalker, the death of a woman (not shown), abduction, threat, and grief. There are no jump-scare screams.</p><p>Every sound that matters is captioned. The game can be played to the end without hearing any of it. Text size, caption backgrounds, unfiltered dialogue and a gentler version of the hardest scenes are in Settings under Access.</p><p>All voices are original and computer-generated from written descriptions. They imitate nobody. Scanned props and materials are CC0, from Poly Haven and MakeHuman.</p><div class="foot"><button>Go back</button></div></div>`);
+    const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(640px * var(--ui)),92vw)"><h2>About</h2><p>One night, one job, one building. A line technician who cannot hear switches an old telephone exchange back on, and somebody calls.</p><p>Contains: a woman held captive, threat, a car chase, and a blow heard but not seen. There are no jump-scare screams.</p><p>Every sound that matters is captioned. The game can be played to the end without hearing any of it. Text size, caption backgrounds, unfiltered dialogue and a gentler version of the hardest scenes are in Settings under Access.</p><p>All voices are original and computer-generated from written descriptions. They imitate nobody. Scanned props and materials are CC0, from Poly Haven and MakeHuman.</p><div class="foot"><button>Go back</button></div></div>`);
     (el.querySelector('.foot button') as HTMLElement).onclick = () => this.close(el);
     this.page(el);
   }
@@ -224,10 +217,10 @@ export class Ui {
     type R = [keyof Settings, string, string, 'pct' | 'bool' | [number, number, number, (v: number) => string] | string[]];
     const pct = (v: number) => `${Math.round(v * 100)}%`;
     const P: Record<string, R[]> = {
-      Sound: [['master', 'Overall', '', 'pct'], ['voice', 'Voices', '', 'pct'], ['sfx', 'Effects', '', 'pct'], ['amb', 'Rooms and weather', '', 'pct'], ['music', 'Music', '', 'pct'], ['tinnitus', 'Tinnitus', "The faint ringing in Holly's ears.", 'bool']],
+      Sound: [['master', 'Overall', '', 'pct'], ['voice', 'Voices', '', 'pct'], ['sfx', 'Effects', '', 'pct'], ['amb', 'Rooms and weather', '', 'pct'], ['music', 'Music', '', 'pct'], ['tinnitus', 'Tinnitus', "The faint ringing in Erin's ears.", 'bool']],
       Picture: [['quality', 'Quality', 'Shadow detail and edge smoothing.', ['low', 'medium', 'high']], ['resolution', 'Picture resolution', 'The intended look is 70%. Lower it for more speed.', [0.4, 1, 0.05, pct]], ['brightness', 'Brightness', 'Dark corners should be just readable.', [0.7, 1.5, 0.05, pct]], ['fov', 'Field of view', '', [55, 90, 1, (v) => `${v}°`]], ['shadows', 'Flashlight shadows', '', 'bool'], ['grain', 'Film grain', '', 'bool'], ['fpsCap', 'Frame rate limit', '', [0, 144, 12, (v) => (v < 24 ? 'None' : `${v}`)]]],
       Controls: [['sensitivity', 'Mouse sensitivity', '', [0.2, 3, 0.05, (v) => v.toFixed(2)]], ['invertY', 'Invert up and down', '', 'bool'], ['bob', 'Head movement', '', 'bool']],
-      Access: [['guide', 'Objective marker', 'Auto points the way when a goal is new, when you seem stuck, and when you press Tab. Off leaves only Tab.', ['off', 'auto', 'always']], ['subtitles', 'Subtitles', 'Narration and speech. Captions from the glasses are part of the game and always shown.', 'bool'], ['captionSize', 'Text size', '', [0.8, 1.8, 0.05, pct]], ['captionBg', 'Text background', '', 'bool'], ['clearDialogue', 'Unfiltered dialogue', "Hear every voice clearly, not through Holly's hearing loss.", 'bool'], ['easyLook', 'Gentler composure', 'More forgiving when you must not react, and when you must not be seen.', 'bool'], ['dyslexic', 'Plainer typeface', '', 'bool']],
+      Access: [['guide', 'Objective marker', 'Auto points the way when a goal is new, when you seem stuck, and when you press Tab. Off leaves only Tab.', ['off', 'auto', 'always']], ['subtitles', 'Subtitles', 'Narration and speech. Captions from the glasses are part of the game and always shown.', 'bool'], ['captionSize', 'Text size', '', [0.8, 1.8, 0.05, pct]], ['captionBg', 'Text background', '', 'bool'], ['clearDialogue', 'Unfiltered dialogue', "Hear every voice clearly, not as Erin would.", 'bool'], ['easyLook', 'Gentler danger', 'More forgiving when you must not be seen, and when somebody is after you.', 'bool'], ['dyslexic', 'Plainer typeface', '', 'bool']],
     };
     const draw = (tab: string) => {
       tabs.innerHTML = ''; rows.innerHTML = '';
@@ -266,23 +259,6 @@ export class Ui {
   }
 
   // ---------------------------------------------------------------- in-story interfaces
-  /** Spoken choice. The world keeps running; number keys or the mouse. */
-  choose(opts: string[]): Promise<number> {
-    return new Promise((res) => {
-      const el = h('div', 'choice');
-      const pick = (i: number) => { removeEventListener('keydown', key); this.clearChoice(); this.g.input.enabled = true; this.g.input.lock(); res(i); };
-      const key = (e: KeyboardEvent) => { if (this.choiceEl !== el) return removeEventListener('keydown', key); const n = +e.key - 1; if (!this.g.paused && n >= 0 && n < opts.length) pick(n); };
-      opts.forEach((o, i) => { const b = h('button', '', `<kbd>${i + 1}</kbd>${esc(o)}`); b.onclick = () => pick(i); el.append(b); });
-      el.append(h('p', '', opts.length > 1 ? `Press ${opts.map((_, i) => i + 1).join(opts.length > 2 ? ', ' : ' or ')}` : 'Press 1'));
-      addEventListener('keydown', key);
-      this.root.append(el);
-      this.choiceEl = el;
-      this.showHud();
-    });
-  }
-  choiceEl: HTMLElement | null = null;
-  clearChoice() { this.choiceEl?.remove(); this.choiceEl = null; this.showHud(); }
-
   /** A sheet of paper. Resolves when it is put down. */
   read(html: string, cls = ''): Promise<void> {
     return new Promise((res) => {
@@ -299,68 +275,11 @@ export class Ui {
     });
   }
 
-  /** The hub's history on the tablet. `need` keeps it open until a marked entry has been seen. */
-  log(days: LogDay[], o: { count: number; first: string; sync: number; syncText: string; hot?: string; need?: boolean }): Promise<void> {
-    return new Promise((res) => {
-      this.modal();
-      const el = h('div', 'screen tab');
-      el.innerHTML = `<div class="slab"><aside><h4>Sidenote Home</h4><div class="sp"><b>Speaker 1 (You)</b><small>First heard Dec 9</small></div><div class="sp hot"><b>${esc(o.hot ?? 'Speaker 2')}</b><small>Heard ${o.count} times<br>First heard ${esc(o.first)}</small></div><div class="sp"><b>Dale</b><small>First heard Dec 11</small></div><div class="sync"><i><b style="width:${o.sync}%"></b></i>${esc(o.syncText)}</div></aside><div class="log" tabindex="0" autofocus>${days
-        .map((d) => `<div class="day">${esc(d.name)}</div>` + d.entries.map((e) => `<div class="e ${e.lo ? 'lo' : ''} ${e.key ? 'key' : ''}"><time>${e.t}</time><span>${e.who ? `<b>${esc(e.who)}</b>` : ''}${esc(e.text)}</span></div>`).join(''))
-        .join('')}</div></div><div class="hint">${o.need ? 'Read down to the end: mouse wheel, or hold S' : 'Press E to put it down'}</div>`;
-      const log = el.querySelector('.log') as HTMLElement, hint = el.querySelector('.hint')!;
-      const t0 = performance.now();
-      let ok = !o.need;
-      const check = () => { if (!ok && log.scrollTop + log.clientHeight > log.scrollHeight - 30) { ok = true; hint.textContent = 'That is all of it. Press E to put it down'; } };
-      log.addEventListener('scroll', check);
-      setTimeout(check, 600);
-      const out = (e: KeyboardEvent | MouseEvent) => {
-        if (e instanceof KeyboardEvent && e.code === 'KeyS') log.scrollBy(0, 90);
-        if (e instanceof KeyboardEvent && e.code === 'KeyW') log.scrollBy(0, -90);
-        if (!ok || performance.now() - t0 < 500 || (e instanceof KeyboardEvent && !['KeyE', 'Escape', 'Enter'].includes(e.code))) return;
-        if (e instanceof MouseEvent && (e.target as HTMLElement).closest('.slab')) return;
-        el.removeEventListener('click', out); removeEventListener('keydown', out);
-        this.close(el); this.unmodal(); res();
-      };
-      el.addEventListener('click', out); addEventListener('keydown', out);
-      this.open(el);
-    });
-  }
-
-  /** Text thread with Marcus. Returns the index of the reply chosen, or -1 when it is read-only. */
-  phone(who: string, sub: string, msgs: { me?: boolean; text: string }[], opts: string[]): Promise<number> {
-    return new Promise((res) => {
-      this.modal();
-      const el = h('div', 'screen phone', `<div class="hand"><header>${esc(who)}<small>${esc(sub)}</small></header><div class="msgs">${msgs.map((m) => `<div class="m ${m.me ? 'me' : ''}">${esc(m.text)}</div>`).join('')}</div><div class="opts"></div></div>`);
-      const box = el.querySelector('.opts')!;
-      const end = (i: number) => { removeEventListener('keydown', key); this.close(el); this.unmodal(); res(i); };
-      const key = (e: KeyboardEvent) => { const n = +e.key - 1; if (n >= 0 && n < opts.length) end(n); };
-      addEventListener('keydown', key);
-      (opts.length ? opts : ['Put the phone away']).forEach((o, i) => { const b = h('button', '', esc(o)); b.onclick = () => end(opts.length ? i : -1); box.append(b); });
-      this.open(el);
-    });
-  }
-
-  /** Full-screen running transcript for the final recording. */
-  transcript() {
-    const el = h('div', 'transcript', '<div></div>'), box = el.firstElementChild!;
-    this.root.append(el);
-    return {
-      line: (who: string, text: string) => {
-        box.querySelectorAll('p').forEach((p) => p.classList.add('old'));
-        const p = h('p', '', `<b>${esc(who)}</b>${esc(text)}`);
-        box.append(p);
-        while (box.children.length > 4) box.firstElementChild!.remove();
-        requestAnimationFrame(() => p.classList.add('v'));
-      },
-      done: () => { el.style.transition = 'opacity 1.5s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 1600); },
-    };
-  }
-
   credits(): Promise<void> {
     return new Promise((res) => {
       this.modal();
       const el = h('div', 'screen credits', `<div class="roll"><h1>inaudible</h1>
-        <h4>Holly Kucera</h4><p>who picked up</p><h4>Denise Rezek</h4><p>who called</p><h4>Dale Rezek, Marcus Ibarra, Steph Kucera, Walter and Marjorie Dietz</h4><p>who kept looking</p><h4>Cody Brandt</h4><p>who said it back</p>
+        <h4>Erin Walsh</h4><p>who picked up</p><h4>Laura Carter</h4><p>who kept trying</p><h4>Tom Carter</h4><p>who kept looking</p><h4>Jess Nolan, Ben Ortiz</h4><p>who came back</p>
         <h4>Written, designed, built, lit, scored and directed by</h4><p>Claude, for Relics</p>
         <h4>Voices</h4><p>Original synthetic performances, designed from written descriptions with VoxCPM2 (Apache 2.0). No real person's voice was used or imitated.</p>
         <h4>Scanned materials and props</h4><p>Poly Haven, CC0</p><h4>Recorded sounds and instruments</h4><p>Freesound contributors, via FSD50K, CC0</p><h4>People</h4><p>MakeHuman community assets, CC0</p><h4>Made with</h4><p>three.js, three-mesh-bvh, Blender, IBM Plex, Libre Caslon</p>

@@ -7,15 +7,15 @@ type Place = THREE.Vector3 | THREE.Object3D;
 export type Where = Place | Place[] | (() => Place | null) | null;
 
 /** The building as rooms and the openings between them, in plan coordinates: x east, y north, z up. */
-const LINKS: [string, string, number, number, number][] = [
-  ['ext', 'living', 6.26, 0, 1.2], ['living', 'hall', 5.95, 6.08, 1.2], ['hall', 'bed', 9.44, 6.08, 1.2], ['hall', 'bath', 10.6, 7.83, 1.2], ['hall', 'switch', 4.72, 7.83, 1.2],
+const LINKS: [string, string, number, number, number, string?][] = [
+  ['ext', 'living', 6.26, 0, 1.2, 'door_front'], ['ext', 'hall', -0.1, 6.92, 1.2, 'door_back'], ['living', 'hall', 5.95, 6.08, 1.2], ['hall', 'bed', 9.44, 6.08, 1.2], ['hall', 'bath', 10.6, 7.83, 1.2], ['hall', 'switch', 4.72, 7.83, 1.2],
   ['switch', 'power', 9.42, 11.45, 1.2], ['switch', 'stairs', 9.42, 16.4, 1.2], ['stairs', 'foot', 10.05, 12.8, -1.7], ['foot', 'tunnel', 9.4, 10.5, -1.8], ['tunnel', 'vault', 3.2, 10.5, -1.8], ['vault', 'crawl', 3.2, 3.6, -2.4],
 ];
 function room(p: THREE.Vector3) {
   const x = p.x, y = -p.z, z = p.y;
+  if (x < -0.2 || x > 12.8 || y < -0.05 || y > 17.2) return 'ext';
   if (x > 9.42 && x < 10.7 && y > 12.8 && y < 17.2) return 'stairs';
   if (z < -0.4) return x > 9.4 ? 'foot' : x < 3.2 ? 'vault' : y > 9 ? 'tunnel' : 'crawl';
-  if (x < -0.2 || x > 12.8 || y < -0.05 || y > 17.2) return 'ext';
   if (y < 6.08) return x < 7.1 ? 'living' : x < 8.42 ? 'den' : 'bed';
   if (y < 7.83) return 'hall';
   return x < 9.42 ? 'switch' : y < 10.48 ? 'bath' : 'power';
@@ -97,11 +97,13 @@ export class Guide {
   }
   /** The next place to walk to on the way there, and how far it is in all. */
   route(to: THREE.Vector3): { next: THREE.Vector3; length: number } {
+    const dr = this.g.drive; if (dr?.on) { const q = dr.aim(to); return { next: q, length: Math.hypot(to.x - dr.car.x, to.z - dr.car.z) }; }
     const p = this.g.player.pos, from = room(p), goal = this.g.level.def.name === 'exchange' ? room(to) : from;
     const via = new Map<string, { prev: string; at: THREE.Vector3 }>(), q = [from];
     for (const r of q) {
       if (r === goal) break;
-      for (const [a, b, x, y, z] of LINKS) {
+      for (const [a, b, x, y, z, door] of LINKS) {
+        if (door && this.g.doors.all.get(door)?.locked) continue;
         const o = a === r ? b : b === r ? a : '';
         if (o && o !== from && !via.has(o)) { via.set(o, { prev: r, at: new THREE.Vector3(x, z, -y) }); q.push(o); }
       }
@@ -134,7 +136,7 @@ export class Guide {
     const lost = this.idle >= STUCK;
     if (this.text && !this.everAsked && !this.tip && (this.idle > 5 || this.age > 12)) { this.tip = true; this.draw(); }
     const cur = g.use.current, here = !!cur && g.use.where(cur, this.v).distanceTo(next) < 0.9;
-    const on = !here && !g.ui.choiceEl && (this.asked > 0 || mode === 'always' || (mode === 'auto' && (lost || (!!this.text && this.age < FRESH))));
+    const on = !here && (this.asked > 0 || mode === 'always' || (mode === 'auto' && (lost || (!!this.text && this.age < FRESH))));
     if (!on) return this.hide();
     this.shown = true;
     this.place(next);

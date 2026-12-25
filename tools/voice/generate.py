@@ -7,13 +7,17 @@ character's reference. Everything runs locally from installed packages and downl
 import sys, os, re, json, time, glob
 import numpy as np, torch, soundfile as sf, librosa
 sys.path.insert(0, os.path.dirname(__file__)); from cast import CAST
-torch.set_num_threads(int(os.environ.get('THREADS', '4')))
+DEV = os.environ.get('DEVICE', 'cuda' if torch.cuda.is_available() else 'cpu'); torch.set_num_threads(int(os.environ.get('THREADS', '4')))
 mode, W, MD = sys.argv[1:4]; ROOT = os.path.join(os.path.dirname(__file__), '../..')
 os.makedirs(W + '/ref', exist_ok=True); os.makedirs(W + '/raw', exist_ok=True)
 from voxcpm import VoxCPM
 from faster_whisper import WhisperModel
 from resemblyzer import VoiceEncoder, preprocess_wav
-tts = VoxCPM.from_pretrained(MD + '/VoxCPM2', load_denoiser=False, optimize=False, device='cpu'); SR = tts.tts_model.sample_rate
+tts = VoxCPM.from_pretrained(MD + '/VoxCPM2', load_denoiser=False, optimize=False, device=DEV); SR = tts.tts_model.sample_rate
+# the model reserves memory for an hour of speech; one line needs a few seconds, and the smaller cache is far quicker on an 8 GB card
+m = tts.tts_model; m.config.max_length = CACHE = 1024
+for lm in (m.base_lm, m.residual_lm): lm.setup_cache(1, CACHE, m.device, next(lm.parameters()).dtype)
+if DEV == 'cuda': torch.cuda.empty_cache(); print('gpu MB', torch.cuda.memory_allocated() >> 20, flush=True)
 asr = WhisperModel(MD + '/faster-whisper-small.en', device='cpu', compute_type='int8', cpu_threads=4); enc = VoiceEncoder('cpu', verbose=False)
 NUM = {'110': 'one ten', '911': 'nine one one', '9-1-1': 'nine one one', '441': 'four four one', '412': 'four twelve', '4-12': 'four twelve', '1.34': 'one thirty four', '1:34': 'one thirty four', '46': 'forty six', '42': 'forty two', '40': 'forty', '41': 'forty one', '19': 'nineteen', '14': 'fourteen', '9': 'nine', '11': 'eleven', '31': 'thirty one', '2': 'two', '6': 'six', '10': 'ten', '16': 'sixteen', '5': 'five', '7:04': 'seven oh four', '7.04': 'seven oh four', '704': 'seven oh four', '12': 'twelve'}
 ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); TENS = '_ _ twenty thirty forty fifty sixty seventy eighty ninety'.split()
@@ -25,7 +29,8 @@ def spoken(d):
     if len(d) > 4: return ' '.join(ONES[int(c)] for c in d)
     return ' '.join(two(int(x)) if x[0] != '0' or len(x) < 2 else 'oh ' + ONES[int(x[1])] for x in p)
 def norm(s):
-    s = s.lower().replace('$', ''); s = re.sub(r'[\d][\d:.\-]*\d|\d', lambda m: ' ' + spoken(m[0]) + ' ', s); s = re.sub(r"[^a-z' ]", ' ', s).replace("'", ''); return s.replace('okay', 'ok').split()
+    s = s.lower().replace('$', ''); s = re.sub(r'\ba[rd]+[aei]?[dt]h?[eiy]th\b|\bard[aeiy]th\b|\barteth\b', 'ardith', s); s = re.sub(r'\b(aaron|aron|erinn|arin)\b', 'erin', s)  # names the recogniser spells its own way
+    s = re.sub(r'[\d][\d:.\-]*\d|\d', lambda m: ' ' + spoken(m[0]) + ' ', s); s = re.sub(r"[^a-z' ]", ' ', s).replace("'", ''); s = re.sub(r'\bhundred and\b', 'hundred', s).replace('alright', 'all right'); return s.replace('okay', 'ok').split()
 def wer(a, b):
     a, b = norm(a), norm(b); d = np.arange(len(b) + 1)
     for i, x in enumerate(a):
@@ -44,7 +49,7 @@ def say(text, seed, **k): torch.manual_seed(seed); return np.asarray(tts.generat
 if mode == 'refs':
     out = {}
     for c, (d, t) in CAST.items():
-        if c == 'h' or os.path.exists(f'{W}/ref/{c}.wav'): continue
+        if os.path.exists(f'{W}/ref/{c}.wav'): continue
         best = None
         for s in (1, 2, 3):
             if best and best[2]: break
@@ -54,21 +59,20 @@ if mode == 'refs':
             if best is None or sc > best[0]: best = (sc, w, j['wer'] == 0 and j['conf'] > .8 and j['var'] > 2)
         sf.write(f'{W}/ref/{c}.wav', best[1], SR)
 else:
-    want = set(sys.argv[4:]); L = [[x.strip() for x in l.split('|')] for l in open(ROOT + '/content/script.txt') if '|' in l and not l.startswith('#')]
-    J = f'{W}/takes.json'; done = json.load(open(J)) if os.path.exists(J) else {}; refs = {}
-    pr = {'hn.p': 0, 'h.p': 0}
+    want = set(sys.argv[4:]); L = [[x.strip() for x in l.split('|')] for l in open(ROOT + '/content/script.txt', encoding='utf8') if '|' in l and not l.startswith('#')]
+    J = f'{W}/takes.json'; done = json.load(open(J)) if os.path.exists(J) else {}; refs = {}; pitch = {}
     for id, text, how in L:
         c = id.split('.')[0]
         if want and not any(id.startswith(x) for x in want): continue
         if id in done and not want: continue
-        r = f"{W}/ref/{'hn' if c == 'h' else c}.wav"
-        if r not in refs: refs[r] = enc.embed_utterance(preprocess_wav(r))
+        r = f"{W}/ref/{c}.wav"
+        if r not in refs: y, q = librosa.load(r, sr=16000); f, v, _ = librosa.pyin(y, fmin=60, fmax=400, sr=16000, hop_length=512); refs[r] = enc.embed_utterance(preprocess_wav(r)); pitch[c] = float(np.median(f[v]))
         best = None
         for k in range(4):
-            t0 = time.time(); w = say(f'({how}){text}', 11 + k * 7, reference_wav_path=r, cfg=2.0 if k < 2 else 2.4); j = judge(w, text, refs[r]); n = len(norm(text)); rate = n / max(.3, j['dur'])
-            bad = j['wer'] > (.34 if n < 4 else .12) or rate > 4.8 or rate < .55; sc = j['conf'] * 2 + min(j['var'], 4) * .15 + j['sim'] * 3 - j['wer'] * 6 - (2 if bad else 0) - (1.5 if j['sim'] < .70 else 0); j.update(seed=11 + k * 7, sc=round(sc, 2))
+            t0 = time.time(); w = say(f'({how}){text}', 11 + k * 7, reference_wav_path=r, cfg=2.0 if k < 2 else 2.4); j = judge(w, text, refs[r]); off = abs(12 * np.log2(j['f0'] / pitch[c])); n = len(norm(text)); rate = n / max(.3, j['dur'])
+            bad = j['wer'] > (.34 if n < 4 else .12) or rate > 4.8 or rate < .55; sc = j['conf'] * 2 + min(j['var'], 4) * .15 + j['sim'] * 3 - j['wer'] * 6 - (2 if bad else 0) - (1.5 if j['sim'] < .70 else 0) - max(0, off - 4) * .35; j.update(seed=11 + k * 7, sc=round(sc, 2))
             print(id, k, 'BAD' if bad else 'ok', json.dumps(j), round(time.time() - t0), flush=True)
             if best is None or sc > best[0]: best = (sc, w, j)
-            if not bad and j['sim'] > .74 and j['conf'] > .6: break
+            if not bad and j['sim'] > .74 and j['conf'] > .6 and off < 5 and (j['wer'] == 0 or k > 1): break  # a wrong word or a jump in pitch earns another take
         sf.write(f'{W}/raw/{id}.wav', best[1], SR); done[id] = best[2]; json.dump(done, open(J, 'w'), indent=0)
 print('FINISHED', flush=True)

@@ -3,9 +3,9 @@ import * as THREE from 'three';
 /**
  * Two systems that must never be confused:
  *
- *  Captions   what the Sidenote glasses print. An object in the world: anchored to where the sound is,
+ *  Captions   what the glasses print. An object in the world: anchored to where the sound is,
  *             wrong when the glasses are wrong, gone when they are off. This is gameplay.
- *  Subtitles  ordinary accessibility text for narration and for dialogue heard without glasses.
+ *  Subtitles  ordinary text for Erin's own voice and for what she notices.
  */
 export type SoundSource = THREE.Object3D | THREE.Vector3 | null;
 
@@ -33,7 +33,7 @@ const LIFT = new THREE.Vector3(0, 0.2, 0);
 export class Captions {
   readonly root = document.createElement('div');
   private list: Cap[] = [];
-  /** glasses are on Holly's face */
+  /** glasses are on Erin's face */
   worn = false;
   size = 1;
   background = true;
@@ -111,8 +111,20 @@ export class Captions {
     return this.list.map((c) => c.el.textContent ?? '');
   }
 
+  /** The task line, top left. No caption is ever drawn over it. */
+  avoid: HTMLElement | null = null;
+  private taken = { r: 0, b: 0, t: -1 };
+  /** highest a caption's foot may stand at this x */
+  private ceiling(c: Cap, x: number) {
+    return x - c.w / 2 < this.taken.r ? this.taken.b + c.h : c.h + 14;
+  }
+
   update(dt: number, cam: THREE.PerspectiveCamera, w: number, h: number) {
     this.t += dt;
+    if (this.avoid && this.t - this.taken.t > 0.2) {
+      const on = this.avoid.classList.contains('on') && this.list.length > 0, q = on ? this.avoid.getBoundingClientRect() : null;
+      this.taken = { r: q ? q.right + 12 : 0, b: q ? q.bottom + 10 : 0, t: this.t };
+    }
     const keep: Cap[] = [];
     let edgeRow = 0;
     const low = h * 0.74; // subtitles have the rest
@@ -142,7 +154,8 @@ export class Captions {
           if (behind) off *= 2;
         }
         x = THREE.MathUtils.clamp(x, mx, w - mx);
-        y = THREE.MathUtils.clamp(y, c.h + 14, Math.max(c.h + 14, low));
+        const top = this.ceiling(c, x);
+        y = THREE.MathUtils.clamp(y, top, Math.max(top, low));
       }
       const k = isNaN(c.x) ? 1 : 1 - Math.exp(-dt * 11);
       c.x = isNaN(c.x) ? x : c.x + (x - c.x) * k;
@@ -157,7 +170,7 @@ export class Captions {
       for (let j = i - 1; j >= 0; j--) {
         const a = keep[i], b = keep[j];
         if (Math.abs(a.x - b.x) > (a.w + b.w) / 2 + 8 || a.y <= b.y - b.h - 4 || b.y <= a.y - a.h - 4) continue;
-        if (a.y - a.h - 6 > b.h + 14) b.y = a.y - a.h - 6;
+        if (a.y - a.h - 6 > this.ceiling(b, b.x)) b.y = a.y - a.h - 6;
         else if (a.y + b.h + 6 < low) b.y = a.y + b.h + 6;
         else { b.until = Math.min(b.until, this.t - 0.5); b.el.style.opacity = '0'; } // no room for both: the older one has been read
       }

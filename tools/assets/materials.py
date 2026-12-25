@@ -116,7 +116,7 @@ for n, asp in (('scr_cad', 0), ('scr_map', 0), ('scr_phone', 0), ('scr_radio', 0
     M[n] = dict(src=None, color='#050607', rough=.25, canvas=n)
 PRINT = {}
 def pr(n, **k): M['pr_' + n] = dict(src=None, print=n, rough=.75, **k)
-for n in ('flyer', 'transcript', 'map', 'sign', 'rezek', 'mdf_strip', 'boxlabel', 'note', 'calendar', 'poster', 'plate', 'county', 'labels', 'keypad', 'sheriff', 'dial', 'receipt', 'license', 'photo_fair', 'rug', 'afghan'): pr(n)
+for n in ('map', 'missing', 'coldstart', 'letter', 'sign', 'mdf_strip', 'note', 'calendar', 'poster', 'plate', 'labels', 'keypad', 'rug', 'afghan'): pr(n)
 c('truck_paint', '#4c5a5c', .38, metal=.15); c('cruiser_paint', '#c9cac6', .3, metal=.1)
 c('bar_red', '#5a0c0a', .15, emit='bar1', emitColor='#ff1c14', emitPower=10); c('bar_blue', '#0a1650', .15, emit='bar2', emitColor='#2a58ff', emitPower=12)
 t('coat_holly', 'poly_wool_herringbone', .4, tint=(.36, .42, .52), res=512); t('coat_denise', 'knitted_fleece', .4, tint=(1.5, .75, .7), res=512)
@@ -124,7 +124,7 @@ c('mirror', '#c9d0d0', .03, metal=1); c('soup', '#8a4a1c', .15); t('leather_red'
 
 # people: textures are painted by tools/people/make.py into .cache/print
 def ch(n, **k): M['ch_' + n] = dict(src=None, print='ch_' + n, **k)
-for p, shoes in (('dale', 1), ('marcus', 1), ('lowell', 0), ('cody', 1), ('steph', 0), ('denise', 0)):
+for p, shoes in (('dale', 1), ('marcus', 1), ('lowell', 0), ('steph', 0), ('denise', 0)):
     ch(p + '_skin', rough=.56); ch(p + '_eyes', rough=.12); ch(p + '_hair', rough=.62, alpha='cut', double=True); ch(p + '_brows', rough=.8, alpha='cut', double=True); ch(p + '_cloth', rough=.92, double=True)
     if shoes: ch(p + '_shoes', rough=.6)
 ch('lashes', rough=.8, alpha='cut', double=True); ch('teeth', rough=.3); ch('tongue', rough=.4); c('ch_dale_cap', '#5a5a47', .9, double=True)

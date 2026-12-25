@@ -13,6 +13,9 @@ const T: Record<string, Tod> = {
   morning: { day: 1.0, tint: '#dfe6f4', top: '#8a96a8', low: '#c3c8cf', glow: '#2a241c', stars: 0, snow: 0.1, snowCol: '#ffffff', wind: 0.2, street: 0, town: 0, fog: '#b4bac4', fogD: 0.011, inside: 1.0, outside: 0.62, warm: 0, dayIn: 11 },
   storm:   { day: 0.62, tint: '#b7c2d4', top: '#5a6472', low: '#8b939e', glow: '#000000', stars: 0, snow: 1, snowCol: '#dfe4ea', wind: 2.6, street: 0, town: 0, fog: '#8d949e', fogD: 0.032, inside: 1.15, outside: 0.75, warm: 0, dayIn: 9 },
   icenight:{ day: 0.06, tint: '#7f96cc', top: '#030406', low: '#07090d', glow: '#000000', stars: 0, snow: 0.9, snowCol: '#3a4150', wind: 2.4, street: 0, town: 0, fog: '#05070a', fogD: 0.035, inside: 1.5, outside: 2.0, warm: 0, dayIn: 4 },
+  /** the whole story happens in this: freezing rain gone to snow, no moon, one set of headlights */
+  blizzard:{ day: 0.12, tint: '#93a0bd', top: '#06080c', low: '#0d1016', glow: '#000000', stars: 0, snow: 1, snowCol: '#59606e', wind: 1.7, street: 0.75, town: 0.35, fog: '#0a0d12', fogD: 0.021, inside: 1.3, outside: 1.9, warm: 0.15, dayIn: 3 },
+  dawn:    { day: 0.62, tint: '#d7d2d6', top: '#59667e', low: '#c2aea2', glow: '#6a3f28', stars: 0, snow: 0.05, snowCol: '#dfe4ea', wind: 0.2, street: 0, town: 0, fog: '#9a9aa4', fogD: 0.012, inside: 1.0, outside: 0.85, warm: 0.35, dayIn: 8 },
   ice:     { day: 0.3, tint: '#9fb2dd', top: '#26304a', low: '#6d7690', glow: '#40302c', stars: 0, snow: 0.08, snowCol: '#aab4c8', wind: 0.2, street: 0, town: 0, fog: '#4c566e', fogD: 0.014, inside: 1.25, outside: 1.2, warm: 0, dayIn: 10 },
   spring:  { day: 1.25, tint: '#fff2dc', top: '#6f9ccf', low: '#d5dfe6', glow: '#3a2c18', stars: 0, snow: 0, snowCol: '#ffffff', wind: 0, street: 0, town: 0, fog: '#c4d2dc', fogD: 0.006, inside: 0.9, outside: 0.6, warm: 0.2, dayIn: 16 },
 };

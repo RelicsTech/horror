@@ -13,9 +13,10 @@ jobs, index, mats = [], {}, {}
 def enc(name, ch, img, srgb, mode):
     """ch: c colour, n normal, r occlusion/roughness/metal, e emission."""
     index.setdefault(name, [])
-    f = f'{name}_{ch}.ktx2'
-    if f'{ch}.ktx2' in index[name]: return
-    index[name].append(f'{ch}.ktx2')
+    ext = 'webp' if mode == 'webp' else 'ktx2'; f = f'{name}_{ch}.{ext}'
+    if f'{ch}.{ext}' in index[name]: return
+    index[name].append(f'{ch}.{ext}')
+    if mode == 'webp': cv2.imwrite(f'{OUT}/{f}', img, [cv2.IMWRITE_WEBP_QUALITY, 90]); return  # printed matter: small and sharp
     h = hashlib.md5(img.tobytes() + mode.encode()).hexdigest()
     if stamps.get(f) == h and os.path.exists(f'{OUT}/{f}'): return
     p = f'{TMP}/{name}_{ch}_{os.getpid()}.png'
@@ -59,7 +60,7 @@ for name, d in M.items():
         p = f"{ROOT}/.cache/print/{d['print']}.png"
         if os.path.exists(p):
             im = cv2.imread(p, cv2.IMREAD_UNCHANGED if d.get('alpha') else cv2.IMREAD_COLOR); person = name.startswith('ch_'); im = cv2.resize(im, (max(4, round(im.shape[1] / 4) * 4), max(4, round(im.shape[0] / 4) * 4)), interpolation=cv2.INTER_AREA)
-            enc(name, 'c', im, True, 'etc' if person and not name.endswith('_skin') else 'uastc'); o['t'] = name; im = im[..., :3]
+            enc(name, 'c', im, True, 'webp' if not person else 'etc' if not name.endswith('_skin') else 'uastc'); o['t'] = name; im = im[..., :3]
             if os.path.exists(p[:-4] + '_n.png'): enc(name, 'n', cv2.imread(p[:-4] + '_n.png'), False, 'uastc')
             ALB[name] = [float(x) for x in lin(im).reshape(-1, 3).mean(0)[::-1]]
         else: ALB[name] = [.6, .58, .5]

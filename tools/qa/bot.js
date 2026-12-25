@@ -8,12 +8,13 @@
   const inp = () => G.input, pl = () => G.player;
   let mc = new MessageChannel(), res = null; mc.port1.onmessage = () => res && res(); const yieldTask = () => new Promise((r) => { res = r; mc.port2.postMessage(0); });
   const v3 = (x, y, z) => pl().pos.clone().set(x, y, z);
-  function floor(x, y, z) { const r = new Ray_(); r.origin.set(x, y + 0.9, z); r.direction.set(0, -1, 0); const h = G.level.bvh.raycastFirst(r, 2); return h && h.distance < 1.5 ? h.point.y : null; }
+  function floor(x, y, z) { const r = new Ray_(); r.origin.set(x, y + 0.9, z); r.direction.set(0, -1, 0); const h = G.level.bvh.raycastFirst(r, 2); if (h && h.distance < 1.5) return h.point.y; if (G.drive && y > -6 && G.level.zoneAt(v3(x, y + 0.5, z)) === 'ext') { const g = G.drive.country.road.height(x, z); return Math.abs(g - y) < 1.2 ? g : null; } return null; }
   let Ray_ = null, Box_ = null, Line_ = null;
   function blocked(x, y, z, tall) {
     const s = new Line_(v3(x, y + R + 0.24, z), v3(x, y + tall - R, z)), b = new Box_().setFromPoints([s.start, s.end]).expandByScalar(R); let hit = false; const a = v3(0, 0, 0), c = v3(0, 0, 0);
     G.level.bvh.shapecast({ intersectsBounds: (q) => q.intersectsBox(b), intersectsTriangle: (t) => { if (t.closestPointToSegment(s, a, c) < R - 0.035) { hit = true; return true; } return false; } });
     if (hit) return true;
+    if (G.drive && y > -1.5 && G.level.zoneAt(v3(x, y + 0.5, z)) === 'ext') { const q = { x, z }; G.drive.country.solids.push(q, 0.26, undefined, (k) => !!k.low); if (Math.hypot(q.x - x, q.z - z) > 0.03) return true; }
     for (const [n, k] of pl().blockers) { if (!k.on || y > k.max.y || y + tall < k.min.y) continue; const d = G.doors.all.get(n); if (d && !d.locked) continue; const cx = Math.min(Math.max(x, k.min.x), k.max.x), cz = Math.min(Math.max(z, k.min.z), k.max.z); if (Math.hypot(x - cx, z - cz) < R - 0.02) return true; }
     return false;
   }
@@ -63,6 +64,27 @@
     if (now - el._t < 750 || el._d > now) return true; el._d = now + 1500; const l = el.querySelector('.log'); if (l) { l.scrollTop = 1e6; l.dispatchEvent(new Event('scroll')); }
     const o = el.querySelectorAll('.opts button'); if (o.length) { const b = o[Math.min(B.pick, o.length - 1)]; B.note('reply: ' + b.textContent); b.click(); } else dispatchEvent(new KeyboardEvent('keydown', { code: el.className.includes('credits') ? 'Escape' : 'KeyE', key: 'e' })); return true;
   }
+  /** Behind the wheel, with the keys a person has: on or off, nothing in between. */
+  function drive() {
+    const d = G.drive, c = d.car, R = d.country.road, k = inp().down, task = document.querySelector('.task.on')?.textContent ?? '', set = (n, on) => (on ? k.add(n) : k.delete(n)), v = c.speed;
+    set('hand', false); if (d.held || pl().fixedEye === null) { for (const n of ['fwd', 'back', 'left', 'right']) set(n, false); return; }
+    B.max = Math.max(B.max ?? 0, d.mph); if (c.slip > 0.6) B.slid = (B.slid ?? 0) + 1 / 30; const n = R.near(c.x, c.z); if (Math.abs(n.off) > 3.6 && !(c.x > -70 && c.x < 80) && B.t - (B.offAt ?? -9) > 6) { B.offAt = B.t; B.note('OFF THE ROAD by ' + n.off.toFixed(1) + ' at ' + n.s.toFixed(0)); }
+    const g = G.guide.target(v3(0, 0, 0)), halt = /Stop the truck|^Get out|Go round/.test(task) || (!g && !/Drive/.test(task));
+    if (!g || halt || (dist0(g) < 7 && !/Drive\. Get/.test(task))) { set('fwd', false); set('back', v > 0.7); set('left', false); set('right', false); if ((/^Get out|Go round/.test(task) || (g && !halt)) && Math.abs(v) < 1 && d.mayExit === true) inp().press('use'); return; }
+    const dist = Math.hypot(g.x - c.x, g.z - c.z), near = dist < 42; let a = g, want = Math.min(o_speed(), Math.sqrt(2 * 2.2 * Math.max(0, dist - 5)));
+    if (!near) { const gs = R.near(g.x, g.z).s, dir = Math.sign(gs - n.s), east = dir > 0; a = R.at(n.s + dir * (8 + Math.abs(v) * 0.8), east ? 1.3 : -1.3); const to = (R.bridge - n.s) * dir; if (to > -14 && to < 70) want = Math.min(want, B.sab === 'chase' ? 0 : 8.5); }
+    if (B.sab === 'chase' && B.beat === 'chase' && n.s < R.bridge + 330) want = 0;
+    let e = Math.atan2(-(a.x - c.x), -(a.z - c.z)) - c.yaw; e = Math.atan2(Math.sin(e), Math.cos(e));
+    // facing the wrong way: back round, like anybody
+    if (Math.abs(e) > 1.9 && !B.rev) B.rev = B.t; if (B.rev && (Math.abs(e) < 1.1 || B.t - B.rev > 5)) B.rev = Math.abs(e) < 1.1 ? 0 : B.t; const back = B.rev && B.t - B.rev < 2.6;
+    if (back) { set('back', true); set('fwd', false); set('left', e < 0); set('right', e > 0); return; }
+    const lead = e - c.yawRate * 0.25; set('left', lead > 0.045); set('right', lead < -0.045); set('fwd', v < want - 0.3); set('back', v > want + 1.2 && v > 0.7);
+    if (dist < 13 && Math.abs(v) < 1 && d.mayExit === true) inp().press('use');
+    if (d.wantsHelp) { B.note('STUCK IN THE TRUCK at ' + n.s.toFixed(0) + ' off ' + n.off.toFixed(1) + ' x ' + c.x.toFixed(1) + ' z ' + c.z.toFixed(1) + ' yaw ' + c.yaw.toFixed(2) + ' goal ' + g.x.toFixed(0) + ' ' + g.z.toFixed(0) + ' keys ' + [...k].join() + ' "' + task.slice(0, 30) + '"'); inp().press('reset'); }
+    if (G.guide.shown) B.marked = (B.marked ?? 0) + 1 / 30;
+  }
+  const dist0 = (g) => (g ? Math.hypot(g.x - G.drive.car.x, g.z - G.drive.car.z) : 99);
+  const o_speed = () => B.speed ?? 15;
   let lastItem = '', since = 0, prog = '';
   /** Free to walk, nobody talking, and nothing on screen says what to do. */
   function goalWatch(dt) {
@@ -73,12 +95,12 @@
   function think(dt) {
     if (ui()) { stop(); return; }
     goalWatch(dt);
-    if (pl().canMove && !B.free) { const q = pl().pos; cache.clear(); if (cell(Math.round(q.x / C), Math.round(q.z / C), q.y) === null && blocked(q.x, q.y, q.z, G.player.forceCrouch ? 0.96 : 1.7)) B.note('LET GO INSIDE SOMETHING at ' + q.toArray().map((x) => x.toFixed(2)).join(' ')); } B.free = pl().canMove; if (G.composure.active && B.t - (B.hl ?? 0) > 0.5) { B.hl = B.t; if (G.composure.heat > 0) B.note('heat ' + G.composure.heat.toFixed(2) + ' idle ' + G.composure.idle.toFixed(1) + ' turn ' + pl().turnRate.toFixed(2) + ' yaw ' + pl().yaw.toFixed(2)); }
-    if (B.sab === B.beat && (B.beat === 'pages' ? G.actors.all.get('lowell')?.root.visible : B.beat === 'soup' ? G.composure.active : true)) { stop(); if (B.beat === 'pages' && pl().canMove && !G.engine.torchOn && G.has.torch) inp().press('light'); if (B.beat === 'pages') { const h = G.actors.all.get('lowell'); if (h?.root.visible && pl().canMove && follow('sab' + Math.floor(B.t / 3), spot(h.pos, 1.6), dt)) face(h.pos.clone().setY(h.pos.y + 1.5), dt); } return; } const beat = B.beat, p = pl(), task = document.querySelector('.task.on')?.textContent ?? ''; inp().down.delete('use');
-    if (/Hold the hatch/.test(task)) { face({ x: 7.75, y: 0.06, z: -3.55 }, dt); inp().down.add('use'); return; }
-    if (/glasses off/i.test(task) && G.caps.worn) { inp().press('glasses'); return; }
-    if (G.has.torch && !G.engine.torchOn && beat === 'dark') { inp().press('light'); }
-    const items = [...G.use.items.values()].filter((u) => u.enabled && (!u.minor || /^c\d$/.test(u.id)) && (!G.doors.all.has(u.id) || (/Answer the door/.test(task) && u.id === 'door_front' && !G.doors.all.get(u.id).isOpen)));
+    if (pl().canMove && !B.free) { const q = pl().pos; cache.clear(); if (cell(Math.round(q.x / C), Math.round(q.z / C), q.y) === null && blocked(q.x, q.y, q.z, G.player.forceCrouch ? 0.96 : 1.7)) B.note('LET GO INSIDE SOMETHING at ' + q.toArray().map((x) => x.toFixed(2)).join(' ')); } B.free = pl().canMove;
+    if (G.drive?.on) { drive(); return; } for (const k of ['back', 'left', 'right', 'hand']) inp().down.delete(k);
+    // LOSE=beat : get it wrong on purpose, once
+    if (B.sab === B.beat) { stop(); if (B.beat === 'vault') { const h = G.actors.all.get('lowell'); if (h?.root.visible && pl().canMove) { if (!G.engine.torchOn) inp().press('light'); if (follow('sab' + Math.floor(B.t / 3), spot(h.pos, 1.6), dt)) face(h.pos.clone().setY(h.pos.y + 1.5), dt); return; } } else if (B.beat !== 'laura' || G.use.items.size && [...G.use.items.keys()].filter((q) => /^scr/.test(q)).length === 2) return; }
+    const beat = B.beat, p = pl(), task = document.querySelector('.task.on')?.textContent ?? ''; inp().down.delete('use');
+    const items = [...G.use.items.values()].filter((u) => u.enabled && (!u.minor) && !G.doors.all.has(u.id) && (u.id !== 'truck' || /(in|to) the truck/i.test(task)));
     const it = items.find((u) => !(bad.get(u.id) > B.t - 25));
     if (it) {
       const w = G.use.where(it, v3(0, 0, 0)); if (lastItem !== it.id) { lastItem = it.id; since = B.t; B.note('going for ' + it.id + ' "' + it.verb + ' ' + it.label + '"'); }
@@ -86,8 +108,7 @@
       face(w, dt); if (G.use.current?.id === it.id) { if (it.hold) inp().down.add('use'); else { inp().press('use'); since = B.t; } } else if (G.use.current && G.use.current.id !== it.id && B.t - since > 30) { B.note('prompt is on ' + G.use.current.id + ' not ' + it.id); since = B.t; }
       if (B.t - since > 45) { since = B.t; B.note('cannot use ' + it.id + ' dist ' + w.distanceTo(p.head).toFixed(2) + ' cur ' + G.use.current?.id); bad.set(it.id, B.t); rkey = ''; } return;
     }
-    if (G.composure.active) { stop(); return; }
-    if (!p.canMove) { stop(); return; }
+    if (!p.canMove) { stop(); const q = p.canLook && G.guide.target(v3(0, 0, 0)); if (q) face(q, dt); return; }
     const g = G.guide.target(v3(0, 0, 0)); if (!g) { stop(); return; }
     const key = 'goal' + beat + [g.x, g.y, g.z].map((x) => Math.round(x)).join();
     if (!B.reach[key]) { const at = (r) => ({ ok: (x, y, z) => Math.hypot(g.x - x, g.z - z) < r && Math.abs(g.y - y - 0.9) < 1.6, h: (x, y, z) => Math.max(0, Math.hypot(g.x - x, g.z - z) - r) + Math.abs(g.y - y - 1) * 0.6 }); let r = 0.45, w = path(at(r)); if (!w) w = path(at((r = 1.4))); B.reach[key] = at(r); B.note('goal "' + task.slice(0, 50) + '"' + (w ? '' : ' UNREACHABLE'));
@@ -99,7 +120,7 @@
     const wr = G.saves.write.bind(G.saves); G.saves.write = async (d) => { await wr(d); console.info('BOTSAVE ' + JSON.stringify(d)); B.beat = ['', '', ''][0] + (B.names[d.chapter]?.[d.beat] ?? d.beat); rkey = ''; stall = B.t; B.note('=== ' + d.chapter + ' / ' + B.beat + ' (' + d.label + ')'); if (o.until === d.chapter + ':' + d.beat) B.done = 'reached'; };
     const ff = DIR.onFinished; DIR.onFinished = () => { B.done = 'finished'; };
     if (o.save) { B.beat = B.names[o.save.chapter]?.[o.save.beat] ?? 'x'; B.note('=== restored ' + o.chapter + ' / ' + B.beat); }
-    B.sab = o.sab; const rt = G.retry; G.retry = () => { B.note('LOST the scene'); B.sab = null; rt(); };
+    B.sab = o.sab; B.speed = o.speed; const rt = G.retry; G.retry = () => { B.note('LOST the scene'); B.sab = null; rt(); };
     G.ui.closeAll(); void DIR.play(o.save ? { save: o.save } : { chapter: o.chapter }); const t0 = performance.now(), dt = 1 / 30;
     while (!B.done && performance.now() - t0 < (o.ms ?? 55000)) {
       
@@ -107,7 +128,7 @@
       if (!G.paused && G.playing) { B.t += dt; try { think(dt); } catch (e) { B.note('BOT ERROR ' + e.stack); break; } E.time += dt; E.onFrame(dt); if (o.shots) { const seenNow = [...document.querySelectorAll('.cap.say b')].map((x) => x.textContent).join(); const now = seenNow + (document.querySelector('.subs')?.textContent ?? '') + (document.querySelector('.task.on')?.textContent ?? '') + B.beat, gap = B.t - (B.shotAt ?? -99); if ((now !== B.shotKey && gap > 7) || gap > 40) { B.shotKey = now; B.shotAt = B.t; for (let i = 0; i < 6; i++) { E.time += dt; B.t += dt; E.onFrame(dt); } E.draw(0.4); await new Promise((r) => setTimeout(r, 300)); await new Promise((r) => requestAnimationFrame(() => { E.draw(0.4); r(); })); await window.snap(`${B.beat}_${String(Math.round(B.t)).padStart(4, '0')}`); } } const s2 = (document.querySelector('.task.on')?.textContent ?? '') + [...G.use.items.keys()].join() + (document.querySelector('.subs')?.textContent ?? ''); if (s2 !== sig) { sig = s2; stall = B.t; B.real = performance.now(); } if (document.querySelector('.screen.on:not(.title), .screen.doc, .screen.tab, .screen.phone')) stall = B.t; if (B.t - stall > 75 && performance.now() - (B.real ?? 0) > 5000) { B.note('STALL task="' + (document.querySelector('.task.on')?.textContent ?? '') + '" items=' + [...G.use.items.keys()].join() + ' pos=' + pl().pos.toArray().map((x) => x.toFixed(2)).join(' ') + ' zone=' + G.level.current + ' move=' + pl().canMove); stall = B.t; if (++B.stalls > 3) break; } }
       await yieldTask(); if (n++ % 40 === 0) await new Promise((r) => setTimeout(r, 0)); if (document.querySelector('.fatal')) { B.note('FATAL'); break; }
     }
-    B.note('END ' + (B.done ?? 'time up') + ', mark shown ' + Math.round(B.marked ?? 0) + ' s' + ' flags ' + JSON.stringify(G.flags)); return B.log;
+    B.note('END ' + (B.done ?? 'time up') + ', mark shown ' + Math.round(B.marked ?? 0) + ' s' + ' top speed ' + Math.round(B.max ?? 0) + ' mph, sliding ' + (B.slid ?? 0).toFixed(1) + ' s, flags ' + JSON.stringify(G.flags)); return B.log;
   };
   B.stalls = 0; B.tries = {}; B.reach = {};
 })();

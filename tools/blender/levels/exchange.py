@@ -194,48 +194,46 @@ def living():
     with capture() as c: upper_cab(.62, 1)
     group_xf(c.objs, (0, 3.80, 1.5), 90)
     s = model('electric_stove', (.36, 1.10, 0), 90, 1.05); solid(s); place(fridge, (.40, 4.86, 0), 90)
-    model('pot_enamel_01', (.30, .98, .905), 60, .9); model('brass_pan_01', (.20, 1.27, .905), 100, .85)
+    model('pot_enamel_01', (.30, .98, .905), 60, .9)
     model('wooden_cutting_board', (.10, 3.9, 1.02), 0, .9, rot3=(0, 78, 0), pivot='centre'); model('jug_01', (.22, 3.72, .90), 200, .8); model('all_purpose_cleaner', (.16, 2.42, .90), 70, .75)
-    place(mug, (.30, 1.72, .90), 40, 'ceramic_blue'); place(mug, (.18, 1.62, .90), 160); 
+    place(mug, (.30, 1.98, .90), 40, 'ceramic_blue'); place(mug, (.16, 1.90, .90), 160)
     for i in range(3): place(plate, (.22, 3.98, .90 + i * .012), i * 30); 
     place(bowl, (.22, 3.98, .945), 0); model('russian_food_cans_01', (.16, 4.18, .90), 80, .9, only=['can']); model('potted_plant_04', (-.06, 2.35, 1.165), 0, .8)
     # dining
     solid(model('round_wooden_table_01', (3.4, 2.5, 0), 20, .78)); 
-    solid(model('painted_wooden_chair_01', (3.4, 3.42, 0), 184, .95)); solid(model('painted_wooden_chair_01', (4.35, 2.62, 0), 105, .95))
+    solid(model('painted_wooden_chair_01', (3.4, 3.36, 0), 4, .95)); solid(model('painted_wooden_chair_01', (4.30, 2.62, 0), -75, .95))
     model('office_notepads', (3.72, 2.42, .789), 30, .8, only=['yellow_pad']); model('stationery_supplies', (3.80, 2.68, .789), 10, 1, only=['pencilcup', 'pen_blue'])
-    # sitting corner under the windows and against the hall wall
-    solid(model('sofa_03', (1.75, 5.42, 0), 180, .82)); model('throw_pillows_01', (.98, 5.35, .44), 170, .75, only=['pillow01'])
-    grid('thr', .9, 1.0, 26, 26, lambda u, v: (0, 0, .015 * math.sin(u * 17) * math.sin(v * 5) + (-.36 * max(0, (v - .55) / .45) ** 1.3 if v > .55 else 0)), 'pr_afghan', loc=(2.45, 5.16, .50), rot=(0, 0, 184), thick=.012, sheet=True)
-    o = grid('rug', 2.3, 1.6, 40, 28, lambda u, v: (0, 0, .004 + .004 * math.sin(u * 9 + v * 4) + (.012 if u > .97 and v < .3 else 0)), 'pr_rug', loc=(1.8, 4.25, .004), rot=(0, 0, 3), thick=.007, sheet=True)
-    solid(model('side_table_01', (3.35, 5.55, 0), 0, .9)); model('book_encyclopedia_set_01', (3.35, 5.5, .33), 5, .8, tris=6000)
-    solid(model('mid_century_lounge_chair', (5.55, 5.05, 0), 205, .88)); place(floor_lamp, (6.55, 5.45, 0)); light('lamp', 'POINT', (6.55, 5.45, 1.48), 26, (1, .74, .44), .05)
-    light('lamp', 'POINT', (3.55, 5.45, .85), 2.2, (1, .74, .44), .04)
-    # shelving with the base station
-    solid(model('drawer_cabinet', (5.05, .28, 0), 180, .92)); 
-    place(hub, (5.22, .24, 1.383), 180); model('book_encyclopedia_set_01', (4.86, .22, 1.383), 183, .55, tris=4000); model('potted_plant_04', (4.72, .24, 1.75), 0, .9); model('medical_box', (5.25, .24, 1.75), 4, .6)
-    model('alarm_clock_01', (4.75, .30, 1.06), 170, .8); place(bowl, (5.3, .28, 1.06), 0, 'ceramic')
-    # moving boxes that never got opened
-    solid(model('cardboard_box_01', (4.35, 5.62, 0), 8, 1.15)); model('cardboard_box_01', (4.38, 5.60, .39), -14, .95); solid(model('cardboard_box_01', (4.92, 5.70, 0), 95, .9))
-    quad('bl', .26, .13, (4.35, 5.315, .2), 'pr_boxlabel', rot=(90, 0, 8))
+    # sitting corner: sofa on the hall wall facing the room, lamp and table at its end
+    solid(model('sofa_03', (1.95, 5.57, 0), 0, .82)); model('throw_pillows_01', (1.20, 5.56, .44), -10, .75, only=['pillow01'])
+    grid('thr', .52, .46, 20, 18, lambda u, v: (0, 0, .006 * math.sin(u * 9) * math.sin(v * 7)), 'pr_afghan', loc=(2.55, 5.40, .485), rot=(0, 0, 6), thick=.05)
+    grid('rug', 2.3, 1.6, 40, 28, lambda u, v: (0, 0, .004 + .004 * math.sin(u * 9 + v * 4)), 'pr_rug', loc=(1.95, 4.22, .004), rot=(0, 0, 1), thick=.007, sheet=True)
+    solid(model('side_table_01', (3.33, 5.62, 0), 0, .9)); model('book_encyclopedia_set_01', (3.33, 5.57, .33), 5, .8, tris=6000)
+    place(bedside_lamp, (3.33, 5.66, .497), 0, 'lamp'); light('lamp', 'POINT', (3.33, 5.66, .747), 9, (1, .74, .44), .04)
+    # Roy's chair at the front window, where he can see the road
+    solid(model('mid_century_lounge_chair', (4.02, .92, 0), 158, .88)); place(floor_lamp, (5.12, .42, 0)); light('lamp', 'POINT', (5.12, .42, 1.48), 22, (1, .74, .44), .05)
+    # drawers by the hall door
+    solid(model('drawer_cabinet', (4.87, 5.75, 0), 0, .85))
+    model('book_encyclopedia_set_01', (4.87, 5.78, 1.234), 3, .55, tris=4000); model('potted_plant_04', (5.15, 5.77, 1.492), 0, .9); model('medical_box', (4.70, 5.77, 1.492), -4, .6)
+    model('alarm_clock_01', (5.15, 5.72, .961), -10, .8); place(bowl, (4.65, 5.73, .961), 0, 'ceramic')
     # by the door
     model('rubber_boots', (6.86, .40, 0), 90, 1, only=['boots_l', 'boots_r'], skip=['dirty', 'dirt'], tris=6000)
     box('hk', (.7, .02, .09), (6.98, .85, 1.68), 'oak', rot=(0, 0, 90), bevel=.004)
     for y in (.6, .85, 1.1): tube('hh', [(6.965, y, 1.70), (6.92, y, 1.69), (6.90, y, 1.72)], .005, 'iron_black', seg=6)
     cg = grid('coat', .46, .95, 22, 26, lambda u, v: (.05 * (1 - v) * (u - .5), 0, .07 + .05 * math.sin(u * math.pi) + .02 * math.sin(u * 21) * (1 - v)), 'coat_holly', loc=(6.97, .85, 1.24), rot=(90, 0, -90), thick=.02)
     place(wall_plate, (5.62, .0, 1.28), 180); place(wall_plate, (5.25, 6.0, 1.28), 0); place(wall_plate, (3.0, .0, .4), 180, 'outlet'); place(wall_plate, (0, 1.75, 1.18), 90, 'outlet'); place(wall_plate, (7.0, 4.5, .4), -90, 'outlet')
-    model('wall_clock', (3.0, 5.955, 2.15), 180, 1.0, pivot='centre'); place(baseboard, (5.0, .0, 0), 180, 4.2)
+    model('wall_clock', (3.42, 5.955, 2.05), 0, 1.0, pivot='centre'); place(baseboard, (5.0, .0, 0), 180, 4.2)
     # old office leftovers: phone jack 110, county plate, notice board
     box('jk', (.06, .03, .06), (6.985, 4.62, .30), 'bakelite', bevel=.004); quad('jl', .045, .012, (6.9685, 4.62, .315), 'pr_plate', rot=(90, 0, -90))
-    box('nb', (1.1, .025, .75), (4.45, 5.985, 1.68), 'fiber', bevel=0, kind='lm'); 
-    for a, b in ((-.56, 0), (.56, 0)): box('nf', (.035, .035, .82), (4.45 + a, 5.98, 1.68), 'oak', bevel=.004)
-    for z in (-.39, .39): box('nf', (1.15, .035, .035), (4.45, 5.98, 1.68 + z), 'oak', bevel=.004)
-    quad('mp', .52, .40, (4.24, 5.970, 1.72), 'pr_map', rot=(90, 0, 0)); quad('tr', .20, .27, (4.75, 5.970, 1.78), 'pr_transcript', rot=(90, -3, 0)); quad('ct', .17, .12, (4.72, 5.970, 1.46), 'pr_county', rot=(90, 2, 0))
-    # switchboard and the wall it sits in; both leave in the epilogue
+    box('nb', (1.1, .025, .75), (1.95, 5.985, 1.75), 'fiber', bevel=0, kind='lm'); 
+    for a, b in ((-.56, 0), (.56, 0)): box('nf', (.035, .035, .82), (1.95 + a, 5.98, 1.75), 'oak', bevel=.004)
+    for z in (-.39, .39): box('nf', (1.15, .035, .035), (1.95, 5.98, 1.75 + z), 'oak', bevel=.004)
+    quad('mp', .52, .40, (1.74, 5.970, 1.79), 'pr_map', rot=(90, 0, 0)); quad('tr', .20, .27, (2.25, 5.970, 1.85), 'pr_coldstart', rot=(90, -3, 0)); quad('ct', .17, .12, (2.22, 5.970, 1.53), 'pr_letter', rot=(90, 2, 0))
+    # switchboard and the wall it sits in; both come away when Roy's room is opened
     Ctx.kind = 'vc'; Ctx.zone = 'living'
 
 
 def switchwall(zone='living'):
-    """The false wall. Exported on its own so the epilogue can remove it."""
+    """The false wall. Exported on its own so the story can open it."""
     with capture() as c:
         bbox('sw', (7.0, 1.75, 0), (7.03, 4.25, 1.12), 'wall_green', bevel=0, uv=True); bbox('sw', (7.0, 1.75, 1.12), (7.03, 4.25, 2.2), 'wall_office', bevel=0)
         bbox('sk', (6.98, 1.75, 0), (7.0, 2.02, .12), 'trim_green'); bbox('sk', (6.98, 3.98, 0), (7.0, 4.25, .12), 'trim_green')
@@ -258,8 +256,8 @@ def bedroom():
     solid(model('painted_wooden_nightstand', (12.18, 3.55, 0), -90, .95)); place(bedside_lamp, (12.24, 3.62, .59)); light('bed', 'POINT', (12.24, 3.62, .84), 95, (1, .74, .46), .04)
     solid(model('modern_wooden_cabinet', (8.80, 4.1, 0), 90, .62)); model('vintage_suitcase', (8.95, .6, 0), 20, .9, only=['_01_']); 
     model('book_encyclopedia_set_01', (8.8, 4.45, .42), 90, .6, tris=4000); model('fancy_picture_frame_01', (8.515, 4.1, 1.55), 90, .9, pivot='back')
-    solid(model('cardboard_box_01', (12.1, .55, 0), 40, 1.1)); model('cardboard_box_01', (12.12, .52, .37), 12, .85); solid(model('painted_wooden_chair_01', (10.3, 5.3, 0), 160, .95))
-    grid('sw', .42, .5, 20, 20, lambda u, v: (0, 0, .03 + .03 * math.sin(u * 8) * math.sin(v * 7)), 'duvet', loc=(10.3, 5.28, .47), thick=.02); place(drop_light, (10.5, 3.0, H), 0, 'tube_hall' if False else 'ceramic', .3)
+    solid(model('cardboard_box_01', (12.1, .55, 0), 40, 1.1)); model('cardboard_box_01', (12.12, .52, .37), 12, .85); solid(model('painted_wooden_chair_01', (10.5, 5.62, 0), 4, .95))
+    grid('sw', .42, .5, 20, 20, lambda u, v: (0, 0, .03 + .03 * math.sin(u * 8) * math.sin(v * 7)), 'duvet', loc=(10.5, 5.58, .47), thick=.02); place(drop_light, (10.5, 3.0, H), 0, 'tube_hall' if False else 'ceramic', .3)
     place(wall_plate, (8.86, 6.0, 1.28), 0); place(wall_plate, (12.5, 3.9, .4), -90, 'outlet')
     o = grid('rg', 1.5, .8, 20, 12, lambda u, v: (0, 0, .004 + .003 * math.sin(u * 7)), 'towel', loc=(10.3, 2.6, .003), thick=.006)
 
@@ -269,7 +267,7 @@ def hall():
     for x in (2.6, 7.6): place(fixture, (x, 6.95, H - .002), 90, 'tube_hall'); light('hall', 'AREA', (x, 6.95, H - .13), 26, (.93, 1, .90), .25, rot=(0, 0, 90), size_y=1.2)
     for a, b in ((0, 5.42), (6.48, 8.92), (9.96, 12.5)): bbox('sk', (a, 6.15, 0), (b, 6.17, .12), 'trim_green', bevel=.004); bbox('dr', (a, 6.15, 1.10), (b, 6.175, 1.15), 'trim_green', bevel=.006)
     for a, b in ((0, 3.92), (5.52, 10.12), (11.08, 12.5)): bbox('sk', (a, 7.73, 0), (b, 7.75, .12), 'trim_green', bevel=.004); bbox('dr', (a, 7.725, 1.10), (b, 7.75, 1.15), 'trim_green', bevel=.006)
-    # surface conduit and the breaker panel Dale checks
+    # surface conduit and the breaker panel
     for y, z in ((7.72, 2.72), (7.72, 2.66)): tube('cd', [(0, y, z), (12.5, y, z)], .012, 'steel', seg=8, smoothpath=False)
     with capture() as c: box('pb', (.42, .11, .62), (0, -.055, 0), 'enamel_grey', bevel=.006); box('pd', (.38, .012, .56), (0, -.115, 0), 'enamel_grey', bevel=.005); box('pl', (.02, .02, .06), (.15, -.128, 0), 'steel', bevel=.004); quad('pq', .16, .04, (0, -.1218, .2), 'pr_plate')
     group_xf(c.objs, (7.0, 7.75, 1.55), 0); tube('cd', [(7.0, 7.70, 1.86), (7.0, 7.70, 2.66)], .014, 'steel', seg=8, smoothpath=False)
@@ -332,11 +330,11 @@ def switchroom():
     for i, z in enumerate((.28, .62, .98, 1.34, 1.68)): model('russian_food_cans_01' if i == 4 else 'cardboard_box_01', (9.18, 8.5 + .12 * (i % 3), z), 80 + i * 20, .42 if i != 4 else 1)
     solid(model('wooden_crate_02', (8.2, 13.9, 0), 92, .9)); model('cardboard_box_01', (8.2, 13.95, .42), 30, .9); solid(model('wooden_ladder_02', (3.0, 16.5, 0), 95, 1)); model('metal_trash_can', (2.3, 16.55, 0), 0, .55, only=['metal_trash_can', 'handle'], skip=['rust', 'lid'])
     # wall phones, notices, conduit
-    quad('ps', .5, .7, (4.0, 16.99, 1.8), 'pr_poster', rot=(90, 0, 0)); quad('sg', 1.5, .3, (4.72, 7.905, 2.62), 'pr_plate', rot=(90, 0, 180)); model('wall_clock', (6.6, 16.96, 2.5), 180, 1.3, pivot='centre')
+    quad('ps', .5, .7, (4.0, 16.99, 1.8), 'pr_poster', rot=(90, 0, 0)); quad('sg', 1.5, .3, (4.72, 7.905, 2.62), 'pr_plate', rot=(90, 0, 180)); model('wall_clock', (6.6, 16.96, 2.5), 0, 1.3, pivot='centre')
     for z in (2.9, 2.96, 3.02): tube('cn', [(9.32, 8.0, z), (9.32, 16.9, z)], .013, 'steel', seg=8, smoothpath=False)
     place(wall_plate, (3.75, 7.9, 1.28), 180); model('power_box_01', (9.35, 14.6, 1.5), -90, 1.1, pivot='back')
     # paging speaker horns: small, everywhere, easy to stop seeing
-    for x, y, r in ((9.30, 10.2, -90), (.35, 16.95, 0), (5.0, 7.93, 180)): speaker((x, y, 2.55), r)
+    for x, y, r in ((9.30, 10.2, -90), (.35, 16.95, 0), (6.2, 7.93, 180)): speaker((x, y, 2.55), r)
     # ---- power room
     place(drop_light, (11.0, 12.0, H), 0, 'tube_pw', .5); light('pw', 'POINT', (11.0, 12.0, H - .62), 52, (1, .84, .60), .05)
     place(rectifier, (12.18, 12.9, 0), -90); place(battery_row, (9.85, 13.15, 0), 0, 5); model('metal_jerrycan', (9.75, 10.85, 0), 80, 1); model('metal_jerrycan', (10.0, 10.8, 0), 60, 1); solid(model('metal_tool_chest', (12.2, 11.9, 0), -90, .8))
@@ -459,13 +457,17 @@ def exterior():
         if road > 0: base = base * (1 - min(1, road * 2)) + (-.16 + n * .1) * min(1, road * 2) + .22 * math.exp(-((abs(y + 16.2) - 4.1) / .5) ** 2)
         return base
     bm = bmesh.new(); xs = np.concatenate([np.linspace(-70, -14, 15)[:-1], np.linspace(-14, 26, 100), np.linspace(26, 80, 15)[1:]]); ys = np.concatenate([np.linspace(-75, -22, 14)[:-1], np.linspace(-22, 2, 72), np.linspace(2, 70, 22)[1:]])
-    g = [[bm.verts.new((x, y, gz(x, y))) for y in ys] for x in xs]; ms = ['snow', 'gravel', 'snow_dirty']
+    for q, ts in ((xs, (EX + .03, X1 - .03, 3.0, 3.4, 5.4, 7.1, 14.4, 15.0)), (ys, (EY + .03, Y1 - .03, -20.5, -19.5, -13.2, -12.8, -11.9, -2.4, -2.0))):
+        for t_ in ts: q[int(np.abs(q - t_).argmin())] = t_
+    def bend(x, y):  # tyres and ploughs never leave a ruled edge
+        k = min(1, max(0, (-1.2 - y) / 1.5)); return x + k * (.10 * math.sin(y * 1.7) + .05 * math.sin(y * 3.9 + 1)), y + k * (.12 * math.sin(x * .55) + .06 * math.sin(x * 1.9 + 2))
+    g = [[bm.verts.new((*bend(x, y), gz(*bend(x, y)))) for y in ys] for x in xs]; ms = ['snow', 'gravel', 'snow_dirty']
     for i in range(len(xs) - 1):
         for j in range(len(ys) - 1):
             cx, cy = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2
-            if EX + .4 < cx < X1 - .4 and EY + .4 < cy < Y1 - .4: continue
-            f = bm.faces.new((g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1])); w = .4 * math.sin(cx * 3.1) + .3 * math.sin(cy * 4.3)
-            f.material_index = 1 if (3.4 + w * .4 < cx < 14.4 + w * .4 and -12.8 < cy < -2.4 + w * .3) or abs(cy + 16.2 + w * .3) < 3.3 or (5.4 < cx < 7.1 and -2.6 < cy < 0) else (2 if (3.0 < cx < 15 and -13.2 < cy < -2) or abs(cy + 16.2) < 4.3 else 0)
+            if EX + .03 < cx < X1 - .03 and EY + .03 < cy < Y1 - .03: continue  # no snow indoors
+            f = bm.faces.new((g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]))
+            f.material_index = 1 if (3.4 < cx < 14.4 and -12.8 < cy < -2.4) or -19.5 < cy < -12.8 and abs(cy + 16.2) < 3.4 or (5.4 < cx < 7.1 and -2.6 < cy < 0) else (2 if (3.0 < cx < 15 and -13.2 < cy < -2) or -20.5 < cy < -11.9 else 0)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     from lib import _finish
     o = _finish(bm, 'ground', ms, smooth=80); o['col'] = 1
@@ -536,28 +538,16 @@ def dynprops():
     with capture() as c: switchboard()
     group_xf(c.objs, (7.0, 3.0, 0), -90); dyn(c.objs, 'switchboard', (7.0, 3.0, 0), L)
     dyn(switchwall(), 'switchwall', (7.0, 3.0, 0), L)
-    d('kettle', L, (.34, 1.24, .905), 35, lambda: model('vintage_electric_kettle', (0, 0, 0), 0, .82)); d('glasses', L, (3.22, 2.30, .81), 200, glasses); d('tablet', L, (3.02, 2.62, .789), 12, tablet)
-    d('laptop', L, (3.40, 2.52, .789), 0, laptop); d('bowl', L, (3.4, 2.22, .789), 0, lambda: (bowl(), lathe('sp', [(0, .040), (.062, .040)], (0, 0, 0), 'soup', seg=24), tube('sn', [(.03, 0, .05), (.09, .02, .075), (.16, .035, .078)], .004, 'chrome', seg=6)))
-    d('mug', L, (3.14, 2.86, .789), 30, mug); d('parcel', L, (6.5, -.75, .01), 20, lambda: (model('cardboard_box_01', (0, 0, 0), 0, .62), quad('lb', .13, .09, (0, 0, .2125), 'pr_boxlabel', rot=(0, 0, 0))))
-    d('heater', L, (2.75, 4.0, 0), 20, oil_heater); d('photo', L, (3.62, 2.62, .792), 24, lambda: quad('ph', .13, .18, (0, 0, .0015), 'pr_photo_fair', rot=(0, 0, 0))); d('flyer', L, (3.05, 2.4, .7915), -14, lambda: quad('fl', .21, .27, (0, 0, .001), 'pr_flyer', rot=(0, 0, 0)))
-    d('phone', L, (6.62, 4.62, .0), -90, lambda: None or desk_phone()); d('toner', L, (5.95, 4.3, 0), 0, lambda: model('retro_multimeter', (0, 0, 0), 0, .7)); d('sledge', L, (6.95, .22, 0), 0, lambda: model('sledgehammer_01', (0, 0, 0), 90, .9, rot3=(8, 0, 90)))
-    d('lamp_pilot', L, (6.9, 5.9, 2.5), 0, lambda: cyl('x', .004, .004, (0, 0, 0), 'led_green', seg=6))
-    # frame: pair 110 and the clean jumper
-    d('jumper', 'switch', (1.0, 11.2, 1.5), 0, lambda: [tube('jy', [(-.40 + dx, 0 + dy, .0), (-.375 + dx, .0 + dy, -.05), (-.42, -.35 + dy, -.10), (-.42, -.8, -.08), (-.375 + dx, -1.35, .55), (-.40 + dx, -1.35, .60)], .0026, m, seg=6, res=6) for dx, dy, m in ((0, 0, 'wire_new_y'), (.006, .008, 'wire_new_w'))] and quad('tg', .09, .05, (-.385, .16, .02), 'pr_rezek', rot=(90, 0, 90)))
-    # third bay, blank plate, purse
-    d('plate3', 'switch', (5.1, 12.545, 1.40), 0, lambda: (box('p', (.57, .007, .30), (0, 0, 0), 'enamel_grey', bevel=.002), [screw(x, -.005, z, .008, m='brass') for x in (-.26, .26) for z in (-.12, .12)]))
-    def purse():
-        prism('b', [(-.15, 0), (.15, 0), (.165, .05), (.14, .20), (-.14, .20), (-.165, .05)], .10, 'leather_red', loc=(0, -.05, 0), bevel=.02, smooth=55); box('fl', (.27, .012, .13), (0, -.057, .135), 'leather_red', bevel=.005); box('cl', (.035, .008, .025), (0, -.066, .085), 'brass', bevel=.003)
-        tube('st', [(-.13, 0, .19), (-.10, .01, .28), (.02, .0, .30), (.11, -.01, .27), (.13, 0, .19)], .006, 'leather_red', seg=6)
-    d('purse', 'switch', (5.1, 12.62, 1.262), 0, purse)
+    d('kettle', L, (.30, 1.66, .905), 35, lambda: model('vintage_electric_kettle', (0, 0, 0), 0, .82))
+    d('bowl', L, (3.4, 2.22, .789), 0, lambda: (bowl(), lathe('sp', [(0, .040), (.062, .040)], (0, 0, 0), 'soup', seg=24), tube('sn', [(.03, 0, .05), (.09, .02, .075), (.16, .035, .078)], .004, 'chrome', seg=6)))
+    d('mug', L, (3.14, 2.86, .789), 30, mug)
+    d('heater', L, (3.30, 4.30, 0), 62, oil_heater)
     d('genkey', 'switch', (11.32, 11.32, .44), 0, lambda: box('k', (.012, .03, .02), (0, 0, 0), 'steel', bevel=.002)); d('fuelvalve', 'switch', (11.12, 11.30, .36), 0, lambda: (cyl('v', .012, .02, (0, 0, 0), 'red_paint', seg=10, rot=(90, 0, 0)), box('h', (.05, .012, .012), (.02, .014, 0), 'red_paint', bevel=.003))); d('choke', 'switch', (11.50, 11.30, .50), 0, lambda: (cyl('v', .006, .05, (0, 0, 0), 'steel', seg=8, rot=(90, 0, 0)), cyl('c', .016, .014, (0, .03, 0), 'plastic_black', seg=12, rot=(90, 0, 0))))
     # vault panel, hatch, den items
     d('vaultpanel', 'vault', (3.2, 3.6, VZ), 0, lambda: (box('p', (.03, .92, 1.04), (.0, 0, .52), 'wall_vault', bevel=.004), box('p2', (.05, .9, .06), (-.03, 0, .3), 'steel_rust'), box('p3', (.05, .9, .06), (-.03, 0, .8), 'steel_rust')))
     d('hatch', 'den', (7.75, 4.05, .0), 0, lambda: (box('h', (.80, .95, .035), (0, -.475, .0), 'pine', bevel=.004), box('b', (.08, .85, .03), (-.25, -.475, .03), 'pine', bevel=.004), box('b', (.08, .85, .03), (.25, -.475, .03), 'pine', bevel=.004), tube('r', [(-.06, -.85, .02), (-.06, -.85, .07), (.06, -.85, .07), (.06, -.85, .02)], .008, 'steel', seg=6)))
     d('buttset', 'den', (7.32, 2.42, .80), 0, lambda: None or [setattr(o, 'x', 0) for o in []] or butt_set()); d('tap', 'den', (7.20, 2.62, 1.02), 0, lambda: [(box('g', (.045, .008, .012), (0, s * .025, 0), 'copper', bevel=.002), tube('w', [(.02, s * .025, 0), (.08, s * .04, -.05), (.10, .1 * s - .1, -.2), (.12, -.2, -.24)], .0028, m, seg=6)) for s, m in ((-1, 'wire_red'), (1, 'wire_black'))])
     d('headset', 'den', (7.36, 2.62, .76), 0, lambda: (tube('b', [(-.07, 0, .02), (-.075, .06, .03), (0, .12, .035), (.075, .06, .03), (.07, 0, .02)], .004, 'steel', seg=6), [lathe('e', [(0, .02), (.03, .02), (.034, .006), (.02, 0)], (x, 0, .01), 'bakelite', seg=16) for x in (-.07, .07)]))
-    # vehicles are props so they can come and go
-    d('truck', 'ext', (10.6, -8.6, -.13), 180, pickup, 'farm'); d('cruiser', 'ext', (1.4, -8.2, -.13), 190, pickup, 'sheriff')
 
 
 def build():

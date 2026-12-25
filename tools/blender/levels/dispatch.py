@@ -4,7 +4,7 @@ from props import *
 import math, random as R
 H = 2.62
 ZONES = dict(room=dict(groups=['dceil', 'dtask', 'dmon'], res=1024, spp=96, sees=[], box=[(-9, -9, -2, 9, 9, 5)]))
-MARKERS = dict(seat=(0, -.05, 0, 0), cody=(2.32, .02, 0, 16), door=(-2.6, -2.6, 0, 0))
+MARKERS = dict(seat=(0, -.05, 0, 0), jess=(2.32, .02, 0, 16), door=(-2.6, -2.6, 0, 0))
 PROBES = [(x, y, z) for x in (-2.4, -.8, .5, 1.7, 2.6, 3.6) for y in (-2.2, -.6, .4) for z in (.5, 1.2, 1.8)]
 
 

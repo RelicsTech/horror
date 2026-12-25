@@ -20,7 +20,7 @@ export interface SayOpts {
   gain?: number;
   fx?: 'phone' | 'radio' | 'pa';
   direct?: boolean;
-  /** different words on screen from those spoken: what Holly caught, not what was said */
+  /** different words on screen from those spoken: what the glasses caught, not what was said */
   text?: string;
   /** seconds of silence afterwards */
   gap?: number;
@@ -113,19 +113,18 @@ export class Stage {
   async say(id: string, o: SayOpts = {}) {
     this.check();
     const g = this.g, l = g.lineText(id), who = o.who ?? g.names[l.who] ?? '', text = o.text ?? l.text;
-    const narr = l.who === 'hn', meta = g.audio.voices[id], dur = meta?.d ?? 0.6 + text.split(' ').length * 0.36;
-    const own = l.who === 'h', full = g.audio.hearing > 0.9;
-    const src = narr ? null : own ? null : (o.at ?? o.actor?.bones.head ?? null);
-    const snd = await this.hold(g.audio.play('voice/' + id, {
+    const meta = g.audio.voices[id], dur = meta?.d ?? 0.6 + text.split(' ').length * 0.36;
+    const own = l.who === 'e', full = g.audio.hearing > 0.9;
+    const src = own ? null : (o.at ?? o.actor?.bones.head ?? null);
+    const snd = meta ? await this.hold(g.audio.play('voice/' + id, {
       bus: 'voice', at: src ?? undefined, gain: (o.gain ?? 1) * (own ? 0.85 : 1), muffle: src ? (o.muffle ?? 0) : undefined, fx: o.fx,
-      direct: narr || o.direct || (own && full), ref: 2.2,
-    }));
+      direct: o.direct || (own && full), ref: 2.2,
+    })) : null;
     o.onSound?.(snd);
     if (snd && meta) o.actor?.speak(snd, meta);
     g.audio.duckAmbience(true);
-    if (narr) g.subs.show(text, dur, '', 'narr');
-    else if (o.plain || full) g.subs.show(text, dur, who);
-    else if (own) g.subs.show(text, dur, 'Holly');
+    if (o.plain || full) g.subs.show(text, dur, who);
+    else if (own) g.subs.show(text, dur, who);
     else if (g.caps.worn && !o.hidden) g.caps.speech(who, text, src, dur, meta?.w?.map((x) => x / 100));
     await this.wait(dur + (o.gap ?? 0.35));
     g.audio.duckAmbience(false);
@@ -139,7 +138,6 @@ export class Stage {
     const n = this.g.guide.serial;
     this.go(this.wait(secs).then(() => { if (this.g.guide.serial === n) this.task(t, sub, at); }));
   }
-  choose(...o: string[]) { return this.hold(this.g.ui.choose(o)); }
   tag(t: string, at: SoundSource, dur = 2.4, key?: string) { this.g.caption(t, at, dur, key); }
   sfx(id: string, at?: THREE.Vector3 | THREE.Object3D, gain = 0.8, o: Record<string, any> = {}) { return this.g.sfx(id, { at, gain, ...o }); }
 

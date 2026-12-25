@@ -9,16 +9,21 @@ WebGL 2 already covers every Chrome and Edge desktop, and nothing in the game is
 **Light is baked, then mixed.** Each room is lit in Blender's Cycles once per group of lamps (daylight, tubes, a floor lamp),
 at most three groups a room. The shader adds the groups with live weights, so a lamp can be switched off, dim or fail and the
 whole room, bounced light included, follows at no cost. Big surfaces use lightmaps, detailed props use per-vertex light, and
-things that move are lit from a field of probes. The only real-time lights are the flashlight and the one in the last chapter.
+things that move are lit from a field of probes. The only real-time lights are the flashlight and headlights.
+
+**The road is separate from the rooms.** `src/drive` builds two kilometres of country in code from one spline: ground, road surface,
+fences, poles, the bridge and the farm. The truck keeps its own momentum, and the tyres pull it round
+to where it points by as much as the surface can give; ask for more on ice and it slides. The same ground function feeds the picture
+and the physics, so wheels sit where the snow is drawn.
 
 **Low resolution, high-detail things.** The picture renders at about 70% of display height and gets one restrained pass: soft
 glow around lamps, tone mapping, slight grade, sensor grain. No sharpening, chromatic aberration or motion blur.
 
-**Hearing is a filter graph.** Everything in the world passes through what Holly has left of her hearing: a low-passed, quiet,
+**Hearing is a filter graph.** Everything in the world passes through what Erin has left of her hearing: a low-passed, quiet,
 slightly closed-in version. Her own thoughts bypass it. Captions belong to the glasses and disappear with them; subtitles
 belong to the player and do not.
 
-**Story code reads like stage directions.** A beat is an async function: `await s.say('da.1.01', { actor: dale })`. All waits
+**Story code reads like stage directions.** A beat is an async function: `await s.say('r.exc.01', { actor: roy })`. All waits
 run on game time, so pausing really pauses. Leaving a chapter, or failing a scene, throws through the beat, which cannot leave
 anything half-done because the next beat starts by setting its own stage.
 
@@ -31,5 +36,5 @@ stretch with no goal on screen or a mark that is off the path.
 **Saves.** IndexedDB, written at the start of each beat, with a checksum and the previous save kept beside it. A damaged save
 falls back to the previous one and says so. Settings are stored separately.
 
-**Files.** KTX2 textures (stay compressed on the GPU), meshopt geometry, Vorbis loops, MP3 voices. The menu needs one room; the
+**Files.** KTX2 textures (stay compressed on the GPU), WebP for printed papers, meshopt geometry, Vorbis loops, MP3 voices. The menu needs one room; the
 rest downloads while it is up.

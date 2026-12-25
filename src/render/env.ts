@@ -16,10 +16,11 @@ export function makeRoomEnv(r: THREE.WebGLRenderer): THREE.Texture {
     ['#8c8c8c', '#7c7c7c', '#a8a8a8', '#3e3e3e', '#6e6e6e', '#8a8a8a'].map((c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide })),
   );
   s.add(room);
-  add(0.5, 0.05, 3, -1.6, 1.9, 0, 9);
-  add(0.5, 0.05, 3, 1.6, 1.9, 0, 9);
-  add(0.05, 1.5, 1.4, 3.9, 0.3, -1.5, 4);
-  add(0.05, 1.5, 1.4, 3.9, 0.3, 1.5, 4);
+  // broad and dim: every room shares this one, so it may suggest a lamp but never draw one
+  add(1.6, 0.05, 3.4, -1.6, 1.9, 0, 2.2);
+  add(1.6, 0.05, 3.4, 1.6, 1.9, 0, 2.2);
+  add(0.05, 1.5, 1.4, 3.9, 0.3, -1.5, 2);
+  add(0.05, 1.5, 1.4, 3.9, 0.3, 1.5, 2);
   add(1.2, 1.6, 0.4, -2.6, -1.0, -3.2, 0.06);
   add(0.7, 2.4, 0.7, -3.4, -0.6, 1.8, 0.05);
   add(2.0, 0.8, 1.0, 1.4, -1.5, 3.0, 0.08);

@@ -6,7 +6,7 @@
   "description": "INAUDIBLE: a first-person psychological horror game for the browser",
   "scripts": {
     "dev": "vite",
-    "build:qa": "VITE_QA=1 vite build --outDir dist-qa && node tools/build/trim.mjs dist-qa",
+    "build:qa": "vite build --mode qa --outDir dist-qa && node tools/build/trim.mjs dist-qa",
     "build": "tsc --noEmit && vite build && node tools/build/trim.mjs dist",
     "preview": "vite preview --port 4173",
     "typecheck": "tsc --noEmit",

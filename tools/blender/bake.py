@@ -14,7 +14,7 @@ from lib import *
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 ap = argparse.ArgumentParser()
 ap.add_argument('level'); ap.add_argument('--fast', action='store_true'); ap.add_argument('--only', default='')
-ap.add_argument('--encode', action='store_true'); ap.add_argument('--no-bake', action='store_true'); ap.add_argument('--vc', action='store_true', help='vertex light only; keep the lightmaps'); ap.add_argument('--lm', default='', help='with --vc: light groups whose lightmaps are baked again'); ap.add_argument('--groups', default=''); ap.add_argument('--out', default='')
+ap.add_argument('--encode', action='store_true'); ap.add_argument('--build', action='store_true', help='only model the level and save it to .cache'); ap.add_argument('--saved', action='store_true', help='start from the last saved model'); ap.add_argument('--no-bake', action='store_true'); ap.add_argument('--vc', action='store_true', help='vertex light only; keep the lightmaps'); ap.add_argument('--lm', default='', help='with --vc: light groups whose lightmaps are baked again'); ap.add_argument('--groups', default=''); ap.add_argument('--out', default='')
 A = ap.parse_args()
 OUT = os.path.join(ROOT, A.out or '.cache/raw/levels'); CACHE = os.path.join(ROOT, '.cache', A.level + ('_fast' if A.fast else ''))
 os.makedirs(OUT, exist_ok=True); os.makedirs(CACHE, exist_ok=True)
@@ -28,8 +28,9 @@ def oidn(f):
     global _LIB
     import ctypes as C
     if _LIB is None:
-        d = next(q for q in (os.path.join(x, 'bpy', 'lib') for x in sys.path) if os.path.exists(q + '/libOpenImageDenoise.so.2'))
-        _LIB = C.CDLL(os.path.join(d, 'libOpenImageDenoise.so.2'), mode=C.RTLD_GLOBAL)
+        d, f_ = next((d, f_) for x in sys.path for d, f_ in ((os.path.join(x, 'bpy', 'lib'), 'libOpenImageDenoise.so.2'), (os.path.join(x, 'bpy'), 'OpenImageDenoise.dll')) if os.path.exists(os.path.join(d, f_)))
+        if os.name == 'nt': os.add_dll_directory(d)
+        _LIB = C.CDLL(os.path.join(d, f_), mode=C.RTLD_GLOBAL)
         for n in ('oidnNewDevice', 'oidnNewFilter'): getattr(_LIB, n).restype = C.c_void_p
     L = _LIB; P = C.c_void_p
     f = np.ascontiguousarray(f, np.float32); out = np.zeros_like(f); h, w = f.shape[:2]
@@ -88,9 +89,10 @@ def encode_only():
 
 
 def main():
-    lib.reset()
-    L = importlib.import_module('levels.' + A.level)
-    L.build()
+    L = importlib.import_module('levels.' + A.level); blend = os.path.join(ROOT, '.cache', A.level + '.blend')
+    if A.saved: lib.reopen(blend)
+    else: lib.reset(); L.build(); bpy.context.scene['sky'] = json.dumps(lib.SKY); bpy.ops.wm.save_as_mainfile(filepath=blend, compress=False)
+    if A.build: log('saved', blend); return
     only = [z for z in A.only.split(',') if z] or list(L.ZONES)
     log('modelled', len(bpy.data.objects), 'objects')
 

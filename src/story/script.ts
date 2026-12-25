@@ -12,6 +12,7 @@ for (const l of raw.split('\n')) {
   const [id, text] = l.split('|').map((x) => x.trim());
   SCRIPT[id] = { id, who: id.split('.')[0], text };
 }
+/** Nobody has a name until the player has been given it: the glasses number strangers, and the chapters fill these in. */
 export const NAMES: Record<string, string> = {
-  hn: '', h: 'Holly', st: 'Steph', da: 'Dale', ib: 'Marcus', co: 'Cody', wa: 'Caller', de: 'Caller', sn: 'Sidenote', lo: 'SPEAKER 2',
+  e: 'Erin', j: 'Jess', r: 'SPEAKER 1', t: 'SPEAKER 2', l: 'CALLER', b: 'DEPUTY',
 };

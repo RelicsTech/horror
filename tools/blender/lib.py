@@ -19,11 +19,21 @@ TILE = {}
 ALB = {}
 
 
+def reset_device(s):
+    s.cycles.device = 'CPU'
+    p = bpy.context.preferences.addons['cycles'].preferences  # an Nvidia card bakes this many times faster
+    try:
+        p.compute_device_type = 'OPTIX'; p.get_devices()
+        for d in p.devices: d.use = d.type == 'OPTIX'
+        if any(d.use for d in p.devices) and os.environ.get('BAKE') != 'CPU': s.cycles.device = 'GPU'
+    except TypeError: pass
+
+
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     s.render.engine = 'CYCLES'
-    s.cycles.device = 'CPU'
+    reset_device(s)
     s.cycles.max_bounces = 6
     s.cycles.diffuse_bounces = 5
     s.cycles.glossy_bounces = 1
@@ -32,6 +42,13 @@ def reset():
     s.cycles.caustics_reflective = False
     s.cycles.caustics_refractive = False
     MATS.clear()
+
+
+def reopen(path):
+    """Load a level saved by bake.py, with this machine's render settings."""
+    bpy.ops.wm.open_mainfile(filepath=path); s = bpy.context.scene; reset_device(s)
+    MATS.clear(); MATS.update({m.name: m for m in bpy.data.materials}); TILE.update({m.name: m.get('tile', 1.0) for m in bpy.data.materials}); load_palette(); clear_glass()
+    SKY.update(json.loads(s['sky']))
 
 
 def material(name, albedo=(.5, .5, .5), tile=1.0, emit=None, glass=False):
@@ -724,8 +741,25 @@ def dims(name, **k):
 def load_palette():
     """Average colours measured from the shipped textures, so bounce light matches what is drawn."""
     d = json.load(open(os.path.join(os.path.dirname(__file__), '../../.cache/albedo.json')))
+    clear = set(d['glass']) | see_through()
     for n, a in d['alb'].items():
-        material(n, [min(.85, max(.01, x)) for x in a], d['tile'].get(n, 1.0), glass=n in d['glass'])
+        material(n, [min(.85, max(.01, x)) for x in a], d['tile'].get(n, 1.0), glass=n in clear)
+    for n in clear - set(d['alb']): material(n, glass=True)
+
+
+def see_through():
+    """Whatever the game draws as glass must let light through here too, or a clock face bakes black behind it."""
+    m = json.load(open(os.path.join(os.path.dirname(__file__), '../../public/levels/materials.json')))
+    return {k for k, v in m.items() if v.get('alpha') == 'blend'}
+
+
+def clear_glass():
+    """The same, for a scene that was saved earlier."""
+    for n in see_through():
+        m = bpy.data.materials.get(n)
+        if not m or any(x.type == 'BSDF_TRANSPARENT' for x in m.node_tree.nodes): continue
+        nt = m.node_tree; nt.nodes.clear(); out = nt.nodes.new('ShaderNodeOutputMaterial'); b = nt.nodes.new('ShaderNodeBsdfTransparent')
+        b.inputs[0].default_value = (.92, .95, .94, 1); nt.links.new(b.outputs[0], out.inputs[0]); print('see-through:', n, flush=True)
 
 
 def col(a, b):

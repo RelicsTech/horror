@@ -1,6 +1,6 @@
 /** Checkpoint storage in IndexedDB: a primary record, the one before it, and a checksum on each. */
 export interface SaveData {
-  v: 1;
+  v: 2; // 1 was the first story; its saves mean nothing here
   chapter: string;
   beat: number;
   at: number;
@@ -15,7 +15,7 @@ const sum = (s: string) => {
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return h >>> 0;
 };
-const valid = (d: any): d is SaveData => d && d.v === 1 && typeof d.chapter === 'string' && Number.isInteger(d.beat) && typeof d.flags === 'object' && typeof d.world === 'object';
+const valid = (d: any): d is SaveData => d && d.v === 2 && typeof d.chapter === 'string' && Number.isInteger(d.beat) && typeof d.flags === 'object' && typeof d.world === 'object';
 
 export class SaveStore {
   private db: Promise<IDBDatabase | null>;

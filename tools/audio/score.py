@@ -44,8 +44,6 @@ T['title'] = (sum([ch(b, 15.5, 'D2', 'A2', v=.42) for b in (0, 32)], []) + ch(16
 # first evening: warmer, a person unpacking
 T['dusk'] = (ch(0, 7.5, 'F2', 'C3', v=.36) + ch(8, 7.5, 'D2', 'A2', v=.36) + ch(16, 7.5, 'A#1', 'F2', v=.36) + ch(24, 9, 'C2', 'G2', v=.34)
     + [(P, b, n, 3, .34) for b, n in ((0, 'F3'), (1, 'C4'), (2, 'A4'), (4, 'C4'), (8, 'D3'), (9, 'A3'), (10, 'F4'), (12, 'A3'), (16, 'A#2'), (17, 'F3'), (18, 'D4'), (20, 'F3'), (24, 'C3'), (25, 'G3'), (26, 'E4'), (28, 'G3'))] + motif(3, .5, 3)[:3] + motif(19, .46, 3) + [(P, 30, 'E4', 5, .42)], 58, 38)
-# someone reading her own words back: two organ notes a semitone apart, and the room
-T['read'] = (ch(0, 24, 'D3', v=.45, inst=O) + ch(10, 22, 'D#3', v=.4, inst=O) + ch(24, 24, 'C#3', v=.45, inst=O) + ch(34, 18, 'D3', v=.45, inst=O) + ch(4, 22, 'D2', v=.4) + ch(28, 22, 'C#2', v=.42) + ch(14, 16, 'A5', v=.36, inst=V) + ch(36, 14, 'G#5', v=.4, inst=V) + [(P, b, 'A4', 3, .3) for b in (8, 9, 30, 31)], 54, 62)
 # the round: a low pulse at walking pace, a step late
 hunt = ch(0, 31, 'D2', v=.5) + ch(32, 31, 'D#2', v=.5) + ch(64, 31, 'D2', v=.52)
 for b in range(0, 96, 4): hunt += [(P, b, 'D1', 1.6, .62), (P, b + 1.6, 'D1', 1.4, .42)]

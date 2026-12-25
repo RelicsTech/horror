@@ -5,7 +5,7 @@ import type { Game } from './game/game';
 export async function dev(g: Game, q: URLSearchParams) {
   await g.init();
   const name = q.get('level') ?? 'exchange';
-  await g.setLevel(name, ['living']);
+  await g.setLevel(name, null);
   await g.level.load([...g.level.def.zones.map((z) => z.name)]);
   g.world.setTime(q.get('tod') ?? 'evening');
   for (const l of (q.get('on') ?? 'living,lamp,hall').split(',')) g.world.lamp(l, 1);

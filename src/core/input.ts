@@ -1,9 +1,9 @@
 /** Keyboard and mouse. Actions are bound to physical codes so layouts other than QWERTY still work. */
-export type Action = 'fwd' | 'back' | 'left' | 'right' | 'use' | 'light' | 'glasses' | 'walk' | 'crouch' | 'hint' | 'pause';
+export type Action = 'fwd' | 'back' | 'left' | 'right' | 'use' | 'light' | 'glasses' | 'walk' | 'crouch' | 'hint' | 'pause' | 'hand' | 'reset';
 
 const BIND: Record<string, Action> = {
   KeyW: 'fwd', ArrowUp: 'fwd', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-  KeyE: 'use', KeyF: 'light', KeyG: 'glasses', ShiftLeft: 'walk', ShiftRight: 'walk', KeyC: 'crouch', ControlLeft: 'crouch', Tab: 'hint', Escape: 'pause',
+  KeyE: 'use', KeyF: 'light', KeyG: 'glasses', ShiftLeft: 'walk', ShiftRight: 'walk', KeyC: 'crouch', ControlLeft: 'crouch', Tab: 'hint', Escape: 'pause', Space: 'hand', KeyR: 'reset',
 };
 
 export class Input {
@@ -23,7 +23,7 @@ export class Input {
     addEventListener('keydown', (e) => {
       const a = BIND[e.code];
       if (!a || (e.target as HTMLElement)?.tagName === 'INPUT') return;
-      if (this.enabled && (e.code === 'Tab' || e.code.startsWith('Arrow') || e.code === 'ControlLeft')) e.preventDefault();
+      if (this.enabled && (e.code === 'Tab' || e.code.startsWith('Arrow') || e.code === 'ControlLeft' || e.code === 'Space')) e.preventDefault();
       if (!this.down.has(a)) this.hit.add(a);
       this.down.add(a);
     });

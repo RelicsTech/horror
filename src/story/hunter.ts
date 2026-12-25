@@ -1,11 +1,10 @@
 import * as THREE from 'three';
 import type { Actor } from '../actors/actors';
-import { AT } from './common';
 import type { Stage } from './stage';
 
 /**
- * Lowell, out of the wall. He walks a round with a trouble lamp and talks through the paging speakers to be
- * somewhere he isn't. He cannot be outrun in the dark, only felt through the floor and waited out.
+ * Roy, looking for her in the dark with a trouble lamp. He walks a round and talks as he goes. The glasses give away
+ * where he is; her own light and her own feet give away where she is.
  */
 export class Hunter {
   private i = 0;
@@ -21,7 +20,7 @@ export class Hunter {
   constructor(private s: Stage, readonly a: Actor, private round: THREE.Vector3[], private caught: () => void, private pause = 2.2) {
     const g = s.g;
     a.place(round[0], 0); a.root.visible = true; a.setPose('stand', 0); a.look = null;
-    a.onStep = (p) => { void g.sfx('step_slow_' + (1 + Math.floor(Math.random() * 4)), { at: p.clone(), gain: 0.5 }); g.feel(p.clone()); };
+    a.onStep = (p) => { void g.sfx('step_slow_' + (1 + Math.floor(Math.random() * 4)), { at: p.clone(), gain: 0.5 }); g.feel(p.clone()); g.caption('footsteps', p.clone().setY(p.y + 0.3), 1.3, 'steps'); };
     const l = g.engine.lamp2;
     l.intensity = 16; l.visible = true;
     this.next();
@@ -61,7 +60,7 @@ export class Hunter {
     }
     this.seen = THREE.MathUtils.clamp(this.seen + (sees ? dt * (dist < 2 ? 2 : 1) : -dt * 0.6), 0, 1);
     if (this.seen >= 0.8) {
-      this.alert = true;
+      this.alert = true; a.onStep = null;
       Hunter.losses++;
       a.look = p.cam; a.walk([h.clone().setY(a.pos.y)], 1.5).catch(() => {});
       this.caught();
@@ -69,5 +68,3 @@ export class Hunter {
   }
   end(hide = true) { this.stop(); this.s.g.engine.lamp2.intensity = 0; if (hide) this.a.root.visible = false; }
 }
-/** Where his voice comes from, which is never where he is. */
-export const SPEAKERS = [AT.paHall, AT.paEast, AT.paNorth, AT.paPower];

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Assets } from '../core/assets';
 
 /**
- * Everything the player hears passes through Holly's ear.
+ * Everything the player hears passes through Erin's ear.
  *
  *   world sources -> occlusion low-pass -> HRTF panner -> [ear low-pass] -> master
  *   narration, UI, prologue / final recording -> master directly
@@ -83,6 +83,7 @@ export class AudioEngine {
   private live = new Set<Sound>();
   private tin: { g: GainNode; base: number } | null = null;
   private duck = this.ctx.createGain();
+  private under = this.ctx.createGain();
   voices: Record<string, VoiceMeta> = {};
   hearing = 1;
   clearDialogue = false;
@@ -105,8 +106,14 @@ export class AudioEngine {
       return { world, direct };
     };
     this.buses = { voice: mk(false), sfx: mk(false), amb: mk(true), music: mk(true) };
+    this.under.connect(this.buses.sfx.world);
     this.setHearing(1, 0);
   }
+
+  /** Let a sound that is made rather than played join a bus. */
+  into(bus: Bus, n: AudioNode) { n.connect(this.buses[bus].world); }
+  /** The same for a noise that goes on and on: it gives way while somebody is talking. */
+  drone(n: AudioNode) { n.connect(this.under); }
 
   /** Browsers only start audio after a gesture. */
   resume() {
@@ -159,8 +166,7 @@ export class AudioEngine {
   }
   /** Fetch a chapter's lines ahead of time, and let go of the ones that have been said. */
   preload(chapter: string) {
-    const n: Record<string, string[]> = { prologue: ['p'], thursday: ['1', 'a'], friday: ['2', 'f', 'a'], saturday: ['3'], sunday: ['4', 'f'], after: ['5', '4'] };
-    const want = n[chapter] ?? [];
+    const want = [chapter];
     for (const k of [...this.bufs.keys()]) if (k.startsWith('voice/') && !want.includes(k.split('.')[1])) this.bufs.delete(k);
     const q = Object.keys(this.voices).filter((id) => want.includes(id.split('.')[1]));
     const next = (): Promise<void> => { const id = q.shift(); return id ? this.load('voice/' + id).then(next, next) : Promise.resolve(); };
@@ -241,6 +247,7 @@ export class AudioEngine {
 
   duckAmbience(on: boolean) {
     this.duck.gain.setTargetAtTime(on ? 0.55 : 1, this.ctx.currentTime, 0.25);
+    this.under.gain.setTargetAtTime(on ? 0.36 : 1, this.ctx.currentTime, 0.3);
   }
   stopAll(fade = 0.4) {
     for (const s of this.live) s.stop(fade);

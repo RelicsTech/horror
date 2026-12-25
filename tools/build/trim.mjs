@@ -7,6 +7,6 @@ if (glbs.length < 8) throw new Error('levels or people are missing from ' + D);
 for (const f of glbs) { const b = fs.readFileSync(f), n = b.readUInt32LE(12); for (const m of JSON.parse(b.subarray(20, 20 + n)).materials ?? []) { const t = mats[(m.name ?? '').replace(/\.\d+$/, '')]?.t; if (t) used.add(t); } }
 const src = fs.readdirSync(`${D}/assets`).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(`${D}/assets/${f}`, 'utf8')).join('');
 let cut = 0;
-for (const f of fs.readdirSync(`${D}/tex`)) { const t = f.replace(/_[a-z]+\.ktx2$/, ''); if (!f.endsWith('.ktx2') || used.has(t) || src.includes(`"${t}"`) || src.includes('`' + t + '`')) continue; cut += fs.statSync(`${D}/tex/${f}`).size; fs.unlinkSync(`${D}/tex/${f}`); }
+for (const f of fs.readdirSync(`${D}/tex`)) { const t = f.replace(/_[a-z]+\.(ktx2|webp)$/, ''); if (!/\.(ktx2|webp)$/.test(f) || used.has(t) || src.includes(`"${t}"`) || src.includes('`' + t + '`')) continue; cut += fs.statSync(`${D}/tex/${f}`).size; fs.unlinkSync(`${D}/tex/${f}`); }
 let total = 0, n = 0; const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { total += fs.statSync(p).size; n++; } } }; walk(D);
 console.log(`${D}: ${n} files, ${(total / 1e6).toFixed(1)} MB (${(cut / 1e6).toFixed(1)} MB of unused textures dropped)`);

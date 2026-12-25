@@ -201,7 +201,7 @@ export function patchBaked(m: THREE.MeshStandardMaterial, lit: Lit, zone: ZoneLi
           irradiance += bIrr * PI;
           // normalised room reflection scaled by local light: right brightness in every lighting state
           vec3 wR = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
-          radiance += textureLod(uEnvN, wR, material.roughness * 6.0).rgb * bIrr * uSpec;`,
+          radiance += textureLod(uEnvN, wR, 1.0 + material.roughness * 5.0).rgb * bIrr * uSpec;`,
         );
   };
   m.customProgramCacheKey = () => `bake${mode}`;

@@ -105,6 +105,7 @@ export class Assets {
       t = (p.endsWith('.ktx2') ? this.ktx2.loadAsync(url(p)) : new THREE.TextureLoader().loadAsync(url(p))).then((x) => {
         x.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
         x.wrapS = x.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+        x.flipY = false; // glTF UVs run top-down
         x.anisotropy = repeat ? this.maxAniso : 1;
         x.needsUpdate = true;
         return x;

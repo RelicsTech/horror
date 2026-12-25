@@ -58,6 +58,17 @@ class Zone {
   }
 }
 
+/** The yard used to be shut in by five unseen walls. The road goes out through them now. */
+function openYard(g: THREE.BufferGeometry) {
+  const W = [[-9.1, -21, -8.7, 23], [21.9, -21, 22.3, 23], [-9.1, 13.1, 22.3, 13.5], [-9.1, -1.8, -0.2, -1.4], [12.7, -1.8, 22.3, -1.4]], p = g.attributes.position, idx = g.index!, keep: number[] = [];
+  for (let i = 0; i < idx.count; i += 3) {
+    const t = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)], y = t.map((k) => p.getY(k));
+    const wall = Math.min(...y) < -0.9 || Math.max(...y) > 3.9;
+    if (!(wall && W.some((w) => t.every((k) => p.getX(k) > w[0] && p.getZ(k) > w[1] && p.getX(k) < w[2] && p.getZ(k) < w[3])))) keep.push(...t);
+  }
+  g.setIndex(keep); return g;
+}
+
 /** One place: zones that stream in, collision, probes, named markers and movable props. */
 export class Level {
   readonly scene = new THREE.Group();
@@ -100,7 +111,7 @@ export class Level {
       if (m.isMesh) geo = m.geometry;
     });
     // collision is exported unquantised in world space
-    l.bvh = new MeshBVH(geo!);
+    l.bvh = new MeshBVH(name === 'exchange' ? openYard(geo!) : geo!);
     l.probes.add(probes);
     return l;
   }
@@ -183,7 +194,8 @@ export class Level {
     if (this.current !== 'ext' && c?.contains(p)) return this.current;
     for (const z of this.zones.values()) if (z.def.name !== 'ext' && z.contains(p)) return z.def.name;
     if (this.zones.get('ext')?.contains(p)) return 'ext';
-    return this.current;
+    // past the edge of the baked ground is still outdoors
+    return this.zones.has('ext') && (p.x < -25 || p.x > 35 || Math.abs(p.z) > 30) ? 'ext' : this.current;
   }
 
   update(eye: THREE.Vector3) {

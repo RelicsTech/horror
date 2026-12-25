@@ -53,8 +53,8 @@ async function boot() {
     requestAnimationFrame(rise);
     const begin = (f: () => Promise<void>) => { void g.audio.resume(); g.ui.closeAll(); g.input.lock(); /* now, while the click still counts; loading may outlast it */ el.style.pointerEvents = 'none'; void f(); };
     g.ui.onMenu = {
-      cont: () => begin(async () => { const s = await g.saves.read(); await d.play(s ? { save: s.data } : { chapter: 'prologue' }); }),
-      fresh: () => begin(async () => { await g.saves.clear(); await d.play({ chapter: 'prologue' }); }),
+      cont: () => begin(async () => { const s = await g.saves.read(); await d.play(s ? { save: s.data } : { chapter: 'cut' }); }),
+      fresh: () => begin(async () => { await g.saves.clear(); await d.play({ chapter: 'cut' }); }),
       chapter: (id) => begin(() => d.play({ chapter: id })),
       quit: () => void title(),
     };

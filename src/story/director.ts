@@ -3,15 +3,15 @@ import type { SaveData } from '../game/save';
 import { NAMES } from './script';
 import type { Chapter } from './common';
 import { Cut, Stage } from './stage';
-import { prologue } from './prologue';
-import { thursday } from './thursday';
-import { friday } from './friday';
-import { saturday } from './saturday';
-import { sunday } from './sunday';
-import { after } from './after';
+import { cut } from './cut';
+import { exchange } from './exchange';
+import { route2 } from './route2';
+import { otherEnd } from './otherend';
+import { creek } from './creek';
+import { morning } from './morning';
 
-const CHAPTERS: Chapter[] = [prologue, thursday, friday, saturday, sunday, after];
-const LEVEL: Record<string, string> = { prologue: 'dispatch', after: 'dispatch' };
+const CHAPTERS: Chapter[] = [cut, exchange, route2, otherEnd, creek, morning];
+const LEVEL: Record<string, string> = { morn: 'dispatch' };
 
 /** Runs chapters as a list of beats, saves at the start of each one, and tells a beat again when she gets it wrong. */
 export class Director {
@@ -26,7 +26,7 @@ export class Director {
     this.stage?.kill(new Cut('quit'));
     this.stage = null;
     this.g.playing = false;
-    this.g.release(); this.g.use.clear(); this.g.caps.clear(); this.g.subs.hide(); this.g.guide.clear(); this.g.ui.clearChoice(); this.g.ui.hud(false);
+    this.g.release(); this.g.use.clear(); this.g.caps.clear(); this.g.subs.hide(); this.g.guide.clear(); this.g.ui.hud(false);
     this.g.audio.stopAll(0.3); this.g.amb.reset(); this.g.screens.clear(); this.g.setGlasses(false, true);
   }
 
@@ -56,8 +56,8 @@ export class Director {
         try {
           await ch.setup(s);
           g.ui.hud(false);
-          if (ch.id !== 'after') g.player.canMove = g.player.canLook = false;
-          await s.hold(g.ui.card(ch.title, ch.sub, ch.id === 'prologue' ? 3.4 : 2.8));
+          g.player.canMove = g.player.canLook = false;
+          await s.hold(g.ui.card(ch.title, ch.sub, ch.id === 'cut' ? 3.4 : 2.8));
         } catch (e) { if (e instanceof Cut) return; throw e; }
         g.release();
       }
@@ -86,16 +86,17 @@ export class Director {
     this.onFinished();
   }
 
-  private tidy() { const g = this.g; g.use.clear((u) => g.doors.all.has(u.id)); g.guide.clear(); g.ui.clearChoice(); }
+  private tidy() { const g = this.g; g.use.clear((u) => g.doors.all.has(u.id)); g.guide.clear(); }
 
-  /** "No. That's not how it went." */
+  /** Black, one line saying what went wrong, and the same moment again. */
   private async again() {
     const g = this.g, s = (this.stage = new Stage(g));
     this.tidy(); g.release(); g.caps.clear(); g.subs.hide(); g.audio.stopAll(0.3); g.amb.reset(); g.ui.hud(false);
     g.player.canMove = g.player.canLook = false;
     try {
       await s.fade(1, 0.15);
-      await s.say(g.flags.failLine ?? 'hn.f.03', { gap: 0.7 });
+      g.subs.show(g.flags.failText ?? 'Again.', 3.4, '', 'think');
+      await s.wait(3.8);
       const keep = { failed: true };
       g.actors.hide();
       await g.restore(this.last!, null);

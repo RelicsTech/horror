@@ -29,10 +29,14 @@ export const POSES = {
   desk: { arm: { u: [0.2, -0.95, 0.42], f: [-0.28, 0.12, 1], h: [-0.2, -0.05, 1], curl: 0.3 }, leg: SIT, hip: -0.44, spine: [0.1, 0, 0], neck: [0.04, 0, 0] },
   /** elbows on the kitchen table */
   table: { arm: { u: [0.3, -0.72, 0.75], f: [-0.75, 0.12, 0.7], h: [-0.9, 0.05, 0.4], curl: 0.5 }, leg: SIT, hip: -0.44, spine: [0.2, 0, 0], neck: [0.06, 0, 0] },
-  /** Lowell in her chair: straight-backed, hands folded, listening */
+  /** in a hard chair: straight-backed, hands folded, listening */
   listen: { arm: { u: [0.1, -0.85, 0.5], f: [-0.62, 0.16, 0.8], h: [-0.8, 0.05, 0.5], curl: 0.35 }, leg: { t: [0.03, -0.1, 1], s: [0, -1, 0.02] }, hip: -0.44, spine: [-0.02, 0, 0], neck: [-0.03, 0.12, 0.1], still: true },
   /** video call, phone propped on the counter */
   call: { armL: { u: [0.3, -0.75, 0.6], f: [-0.55, 0.62, 0.45], h: [-0.4, 0.8, 0.1], palm: [-1, 0, -0.4], curl: 0.7 }, armR: { u: [0.22, -0.95, 0.35], f: [-0.7, 0.05, 0.7], curl: 0.4 }, leg: LEG, spine: [0.12, 0, 0] },
+  /** on the floor, back against something, one leg out */
+  slump: { arm: { u: [0.25, -1, 0.1], f: [0.05, -0.75, 0.6], h: [0, -0.5, 1], curl: 0.4 }, legL: { t: [0.14, 0.1, 1], s: [0.02, -0.12, 1], foot: -0.9 }, legR: { t: [0.2, 0.75, 1], s: [0.0, -1, 0.5] }, hip: -0.8, spine: [-0.14, 0, 0.05], neck: [0.3, 0, 0.1] },
+  /** down beside somebody on the floor */
+  kneel: { armL: { u: [0.2, -0.8, 0.6], f: [-0.1, -0.5, 1], curl: 0.3 }, armR: { u: [0.2, -0.8, 0.6], f: [-0.1, -0.5, 1], curl: 0.3 }, legL: { t: [0.1, -0.15, 1], s: [0, -1, 0] }, legR: { t: [0.1, -1, 0.15], s: [0, -0.1, -1], foot: 1.0 }, hip: -0.45, spine: [0.3, 0, 0], neck: [0.1, 0, 0] },
   mouth: { armR: { u: [0.3, -0.72, 0.6], f: [-0.62, 1.0, 0.18], h: [-0.7, 0.55, -0.15], palm: [0, 0.1, -1], curl: 0.35 }, armL: { u: [0.22, -0.95, 0.35], f: [-0.6, 0.05, 0.8], curl: 0.4 }, leg: LEG, spine: [0.1, 0, 0] },
   /** seated, turned to the next console */
   aside: { arm: { u: [0.18, -1, 0.25], f: [-0.15, -0.12, 1], h: [-0.1, -0.2, 1], curl: 0.35 }, leg: SIT, hip: -0.44, spine: [0.04, 0.35, 0] },
