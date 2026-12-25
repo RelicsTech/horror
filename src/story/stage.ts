@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Game } from '../game/game';
 import type { Actor } from '../actors/actors';
 import type { SoundSource } from '../game/captions';
+import type { Where } from '../game/guide';
 import type { Sound } from '../audio/engine';
 
 /** Thrown through a running beat when the player quits, loads, or a scene has to be told again. */
@@ -131,7 +132,13 @@ export class Stage {
   }
   async lines(...a: (string | [string, SayOpts])[]) { for (const x of a) await (typeof x === 'string' ? this.say(x) : this.say(x[0], x[1])); }
   think(t: string, dur?: number) { this.g.think(t, dur); }
-  task(t: string | null, sub = '') { this.g.ui.task(t, sub); }
+  /** The current goal. `at` is where it is; left out, it is whatever `use` is waiting for; null points nowhere. */
+  task(t: string | null, sub = '', at?: Where) { this.g.guide.set(t, sub, at); }
+  /** Say it more plainly if the same goal still stands after a while. */
+  nudge(secs: number, t: string, sub = '', at?: Where) {
+    const n = this.g.guide.serial;
+    this.go(this.wait(secs).then(() => { if (this.g.guide.serial === n) this.task(t, sub, at); }));
+  }
   choose(...o: string[]) { return this.hold(this.g.ui.choose(o)); }
   tag(t: string, at: SoundSource, dur = 2.4, key?: string) { this.g.caption(t, at, dur, key); }
   sfx(id: string, at?: THREE.Vector3 | THREE.Object3D, gain = 0.8, o: Record<string, any> = {}) { return this.g.sfx(id, { at, gain, ...o }); }

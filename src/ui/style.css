@@ -51,7 +51,22 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2
 .prompt.hold span { left: calc(38px * var(--ui)); }
 .task { left: 3.2vw; top: 5vh; max-width: calc(360px * var(--ui)); font-size: calc(18px * var(--ui)); line-height: 1.4; opacity: 0; transition: opacity 0.6s; text-shadow: 0 0 calc(6px * var(--ui)) #000, 0 1px 2px #000; padding-left: calc(14px * var(--ui)); border-left: 2px solid var(--amber); }
 .task.on { opacity: 0.95; }
-.task small { display: block; color: var(--dim); font-size: calc(14px * var(--ui)); margin-top: 2px; }
+.task small { display: block; color: rgba(236, 235, 230, 0.82); font-size: calc(14px * var(--ui)); margin-top: 2px; }
+.task .tip { margin-top: calc(9px * var(--ui)); }
+.task kbd { font: 500 calc(13px * var(--ui)) var(--mono); color: var(--amber); border: 1px solid rgba(226, 176, 108, 0.5); border-radius: 3px; padding: 0.05em 0.45em; margin-right: 0.6em; }
+.nohud .task, .nohud .mark { opacity: 0; }
+/* the way to the goal: the title's brackets, in the colour of the goal line */
+.mark { left: 0; top: 0; width: calc(34px * var(--ui)); height: calc(26px * var(--ui)); opacity: 0; transition: opacity 0.5s; color: var(--amber); font: 500 calc(26px * var(--ui)) / calc(26px * var(--ui)) var(--sans); text-shadow: 0 0 calc(5px * var(--ui)) #000, 0 0 2px #000; }
+.mark.on { opacity: 0.92; }
+.nohud .mark.on { opacity: 0; }
+.mark::before, .mark::after { content: '['; position: absolute; left: 0; top: -0.08em; }
+.mark::after { content: ']'; left: auto; right: 0; }
+.mark i { position: absolute; left: 50%; top: 50%; width: calc(5px * var(--ui)); height: calc(5px * var(--ui)); margin: calc(-2.5px * var(--ui)); border-radius: 50%; background: currentColor; box-shadow: 0 0 calc(4px * var(--ui)) #000; }
+.mark[data-dir='l'] i, .mark[data-dir='r'] i, .mark[data-dir='u'] i, .mark[data-dir='d'] i { width: calc(9px * var(--ui)); height: calc(9px * var(--ui)); margin: calc(-4.5px * var(--ui)); background: none; box-shadow: none; border-radius: 0; border: solid currentColor; border-width: 2px 2px 0 0; }
+.mark[data-dir='l'] i { transform: translateX(20%) rotate(-135deg); }
+.mark[data-dir='r'] i { transform: translateX(-20%) rotate(45deg); }
+.mark[data-dir='u'] i { transform: translateY(20%) rotate(-45deg); }
+.mark[data-dir='d'] i { transform: translateY(-20%) rotate(135deg); }
 .save { right: 3vw; bottom: 4vh; font-size: calc(14px * var(--ui)); color: var(--dim); opacity: 0; transition: opacity 0.5s; }
 .save.on { opacity: 1; }
 .batt { right: 3vw; top: 5vh; font-size: calc(14px * var(--ui)); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.4s; text-shadow: 0 0 calc(4px * var(--ui)) #000; }
@@ -64,6 +79,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2
 .choice button kbd { font: 500 calc(14px * var(--ui)) var(--mono); color: var(--amber); margin-right: 0.8em; }
 .choice button:hover, .choice button:focus-visible { background: rgba(236, 235, 230, 0.94); color: #101214; border-color: #fff; outline: none; }
 .choice button:hover kbd, .choice button:focus-visible kbd { color: #7a4d14; }
+
+.choice p { margin: 0; font-size: calc(14px * var(--ui)); color: rgba(236, 235, 230, 0.82); text-shadow: 0 1px 2px #000; }
 
 /* title */
 .screen { inset: 0; pointer-events: auto; opacity: 0; transition: opacity 0.5s; }
@@ -110,6 +127,9 @@ input[type='range']::-moz-range-thumb { width: calc(15px * var(--ui)); height: c
 .panel .foot button:hover { text-decoration: underline; text-underline-offset: calc(5px * var(--ui)); }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: calc(8px * var(--ui)) calc(22px * var(--ui)); font-size: calc(18px * var(--ui)); align-items: center; }
 .keys kbd { font: 500 calc(15px * var(--ui)) var(--mono); border: 1px solid rgba(236, 235, 230, 0.34); border-radius: 3px; padding: 0.16em 0.5em; justify-self: start; }
+
+.goal { border-left: 2px solid var(--amber); padding-left: calc(14px * var(--ui)); margin-bottom: calc(22px * var(--ui)); font-size: calc(18px * var(--ui)); line-height: 1.4; }
+.goal small { display: block; color: var(--dim); font-size: calc(14px * var(--ui)); margin-top: 2px; }
 
 /* loading and chapter cards */
 .load { background: #050607; display: flex; align-items: flex-end; padding: 0 0 9vh 7vw; }

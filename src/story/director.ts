@@ -26,7 +26,7 @@ export class Director {
     this.stage?.kill(new Cut('quit'));
     this.stage = null;
     this.g.playing = false;
-    this.g.release(); this.g.use.clear(); this.g.caps.clear(); this.g.subs.hide(); this.g.ui.task(null); this.g.ui.clearChoice();
+    this.g.release(); this.g.use.clear(); this.g.caps.clear(); this.g.subs.hide(); this.g.guide.clear(); this.g.ui.clearChoice(); this.g.ui.hud(false);
     this.g.audio.stopAll(0.3); this.g.amb.reset(); this.g.screens.clear(); this.g.setGlasses(false, true);
   }
 
@@ -86,7 +86,7 @@ export class Director {
     this.onFinished();
   }
 
-  private tidy() { const g = this.g; g.use.clear((u) => g.doors.all.has(u.id)); g.ui.task(null); g.ui.clearChoice(); }
+  private tidy() { const g = this.g; g.use.clear((u) => g.doors.all.has(u.id)); g.guide.clear(); g.ui.clearChoice(); }
 
   /** "No. That's not how it went." */
   private async again() {
@@ -104,4 +104,4 @@ export class Director {
     } catch (e) { if (!(e instanceof Cut)) throw e; }
   }
 }
-function keepBasics(g: Game) { g.ui.task(null); g.flags.quietCaps = false; g.amb.stopPoints(); void g.amb.score(null, 0, 3); g.engine.post.u.uFadeCol.value.set('#000'); }
+function keepBasics(g: Game) { g.guide.clear(); g.flags.quietCaps = false; g.amb.stopPoints(); void g.amb.score(null, 0, 3); g.engine.post.u.uFadeCol.value.set('#000'); }

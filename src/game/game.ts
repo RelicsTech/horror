@@ -12,6 +12,7 @@ import { Captions, SoundSource, Subtitles } from './captions';
 import { Interact } from './interact';
 import { Doors } from './doors';
 import { World } from './world';
+import { Guide } from './guide';
 import { Composure } from './composure';
 import { SaveData, SaveStore } from './save';
 import { Settings, loadSettings, saveSettings } from './settings';
@@ -38,6 +39,7 @@ export class Game {
   readonly composure: Composure;
   readonly saves = new SaveStore();
   readonly ui: Ui;
+  readonly guide: Guide;
   readonly actors: Actors;
   readonly amb: Ambience;
   readonly screens: Screens;
@@ -77,6 +79,7 @@ export class Game {
     this.amb = new Ambience(this);
     this.screens = new Screens(this);
     this.ui = new Ui(this, root);
+    this.guide = new Guide(this, root);
     this.engine.scene.add(this.sky.dome, this.sky.snow);
     this.player.onStep = (s, run) => this.step(s, run);
     this.engine.onFrame = (dt) => this.frame(dt);
@@ -189,6 +192,8 @@ export class Game {
       if (this.has.glasses && !this.glassesLocked && this.input.consume('glasses')) this.setGlasses(!this.caps.worn);
       this.use.update(dt, this.engine.camera, this.input.consume('use'), this.input.mouseHeld || this.input.down.has('use'));
       this.ui.prompt(this.use.current, this.use.progress);
+      if (this.input.consume('hint')) this.guide.ask();
+      this.guide.update(dt);
       this.doors.update(dt);
       this.composure.update(dt);
       this.unheld = this.input.locked || this.ui.busy || document.pointerLockElement ? 0 : this.unheld + dt;

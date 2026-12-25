@@ -8,6 +8,8 @@ import type { Sound } from '../audio/engine';
 
 const HIDDEN = hide('glasses', 'bowl', 'photo', 'flyer', 'parcel', 'laptop', 'truck', 'sledge', 'headset', 'toner');
 const D = Math.PI / 180;
+/** the middle of the wall of wires */
+const FRAME = P(0.62, 12.6, 1.5);
 
 /**
  * He talks, she must not react. Lines are delivered in order; if she glances toward the voice the sentence
@@ -55,7 +57,7 @@ export const friday: Chapter = {
         s.show('cruiser', true); s.block('cruiser', true, P(0.2, -11), P(2.6, -5.4, 2));
         m.place(P(3.9, -5.2), 0); m.root.rotation.y = Math.PI * 0.72; m.setPose('belt', 0); m.feel({ smile: 0.6 }); m.look = g.player.cam;
         g.ui.hud(true); s.go(s.fade(0, 2));
-        s.task('Meet the deputy');
+        s.task('Meet the deputy', 'Walk up to him, by the cruiser', m.root);
         await s.until(() => g.player.pos.distanceTo(m.pos) < 2.4);
         s.task(null);
         await talk(s, m, { dist: 1.5 });
@@ -76,7 +78,7 @@ export const friday: Chapter = {
           await s.say('ib.2.10', a);
           s.free();
           m.look = null; g.doors.set('door_front', true);
-          s.task('Wait by the car');
+          s.task('Wait outside', 'Marcus is searching the building', null);
           await s.hold(m.walk([P(5.6, -3.0), P(6.25, -1.6), P(6.25, 0.4)], 1.7));
           g.doors.set('door_front', false); m.root.visible = false; g.doors.lock('door_front', 'He said stay by the car.');
           await s.wait(2.5);
@@ -89,9 +91,10 @@ export const friday: Chapter = {
           g.doors.lock('door_front', null); g.doors.set('door_front', true);
           m.place(P(6.25, 0.5), 180 * D); m.setPose('stand', 0); m.feel({ worry: 0.6 });
           await s.hold(m.walk([P(6.25, -1.3), P(5.0, -3.4)], 1.2));
-          g.doors.set('door_front', false); s.task(null);
+          g.doors.set('door_front', false); s.task('Talk to Marcus', 'He is back out in the yard', m.root);
           m.look = g.player.cam; m.face2(g.player.pos.clone());
           await s.until(() => g.player.pos.distanceTo(m.pos) < 3.2);
+          s.task(null);
           await talk(s, m, { dist: 1.5 });
           await s.lines(['ib.2.11', a], ['ib.2.12', { ...a, gap: 0.8 }], 'h.2.07', ['ib.2.13', { ...a, gap: 0.8 }]);
         } else {
@@ -119,17 +122,18 @@ export const friday: Chapter = {
         s.show('phone', true); s.show('jumper', true);
         if ((g.engine.post.u.uFade.value as number) > 0) s.go(s.fade(0, 0.8));
         s.go(s.zone('living').then(() => s.say('hn.2.02')));
-        s.task('Find the old phone jack', 'Front room, by the switchboard');
+        s.task('Clip the tone generator onto the old phone jack', 'Front room, low on the wall past the switchboard. Hold.');
         await s.use('jack', 'Jack 110', 'Clip on the tone generator', AT.jack, { r: 0.24, reach: 2, hold: 1 });
         s.put('toner', P(6.72, 4.5, 0), 40); void s.sfx('clip', AT.jack, 0.6);
         s.tag('warbling tone', AT.jack, 3); g.amb.point('tone0', 'loop/tone', AT.jack, 0.25);
-        s.task('Find the tone on the frame', 'Switch room, down the hall');
+        s.task('Find where that line comes out', 'The main frame, in the switch room across the hall', FRAME);
         await s.zone('switch');
         await s.until(() => s.near(P(1.6, 11), 4.6));
         s.go(s.say('hn.2.03'));
-        s.task('Walk the frame. Follow the tone.', 'Aim along the wall of wires');
+        s.task('Follow the tone to pair 110', 'Look along the wall of wires. More bars means closer.', FRAME);
         // the probe: where she points at the frame, the glasses print how loud the tone is
         const goal = P(0.62, 11.2, 1.5), hit = new THREE.Vector3(), dir = new THREE.Vector3();
+        s.nudge(30, 'Follow the tone to pair 110', 'Where the bars are full, hold the mouse button or E', goal);
         let k = 0, t = 0;
         g.amb.point('tone1', 'loop/tone', goal, 0.45, 0.7);
         const off = s.every((dt) => {
@@ -154,13 +158,13 @@ export const friday: Chapter = {
         await s.lookAt(P(0.55, 11.0, 1.3), 1);
         await s.wait(0.6);
         s.free();
-        s.task('Follow the clean wire');
+        s.task('Follow the clean wire', 'Yellow and white, up and to the left. Read its tag.');
         await s.use('tag', 'Yellow and white jumper', 'Read the tag at the far end', P(0.62, 9.85, 2.05), { r: 0.28, reach: 2.3 });
         s.task(null);
         await s.read(docs.frameTag, 'mono');
         await s.lines(['hn.2.04', { gap: 1 }], ['hn.2.07', { gap: 0.8 }]);
         g.flags.traced = true;
-        s.task('Go back to the front room');
+        s.task('Go back to the front room', 'Across the hall', P(5.6, 3.4, 1.2));
         s.go((async () => { await s.until(() => s.near(P(9.0, 14.8), 2.6) || s.near(P(9, 12), 2)); if (g.level.current === 'switch') await s.say('lo.a.01', { at: AT.paEast, muffle: 0.4, fx: 'pa', gain: 0.6 }); })());
         await s.zone('living');
         await s.wait(0.5);
@@ -178,7 +182,7 @@ export const friday: Chapter = {
         await s.fade(1, (g.engine.post.u.uFade.value as number) > 0 ? 0 : 0.7);
         await s.wait(0.5); s.go(s.fade(0, 1.4));
         g.screens.show('scr_tablet', Screens.sidenote('Speaker 2', 'Heard 219 times.', '21% of history synced'), 512, 340, 5);
-        s.task('More of the history came through', 'The tablet is on the table');
+        s.task('Read the new history', 'The tablet on the kitchen table');
         await s.use('tab', 'Sidenote tablet', 'Read the history', s.prop('tablet').node, { r: 0.24, reach: 2.2 });
         void g.amb.score('read', 0.35, 10);
         await s.hold(g.ui.log(log('1214', '1220'), { count: 219, first: 'Dec 9', sync: 21, syncText: '21% of history synced. Up to December 20.', need: true }));
@@ -186,10 +190,10 @@ export const friday: Chapter = {
         await s.wait(0.6);
         s.think('He was behind me. He has been behind me, and beside me, and at the foot of my bed.');
         await s.wait(4.2);
-        s.task("Take down Denise's picture");
+        s.task("Take down Denise's picture", 'On the wall with the map and the transcript');
         await s.use('pic', 'Photograph of Denise', 'Take', P(4.72, 5.95, 1.6), { r: 0.2 });
         g.use.remove('x_cty'); void s.sfx('paper', undefined, 0.5);
-        s.task('Heat the soup');
+        s.task('Heat the soup', 'The stove. Hold.');
         await s.use('soup', 'Stove', 'Heat the soup', P(0.36, 1.1, 0.95), { r: 0.36, reach: 2.2, hold: 1.4 });
         void s.sfx('switch', AT.kettle, 0.5); s.tag('gas catching', AT.kettle, 1.8);
         await s.fade(1, 0.6); await s.wait(0.4);
@@ -212,7 +216,7 @@ export const friday: Chapter = {
         await s.say('hn.2.05', { gap: 1 });
         // ------------ don't look
         const c = g.composure;
-        s.task('Eat. Whatever he says, keep eating.', 'Don\'t look toward him');
+        s.task('Keep eating, whatever he says', 'Click the soup, again and again. Don\'t look toward him.', AT.table);
         const eat = () => g.use.add({ id: 'eat', label: 'Soup', verb: 'Eat', at: s.prop('bowl').node, r: 0.3, reach: 2, use: () => {
           c.idle = 0; g.use.items.get('eat')!.enabled = false;
           void s.sfx('spoon', AT.table, 0.5);
@@ -224,7 +228,6 @@ export const friday: Chapter = {
         const o = lo;
         await s.wait(2.6);
         await listen(s, ['lo.2.01'], o, 1.8);
-        s.task(null);
         await listen(s, ['lo.2.02', 'lo.2.03'], o, 2);
         await listen(s, ['lo.2.04', 'lo.2.05'], o, 2);
         void s.sfx('chair', AT.wall, 0.4, { muffle: 0.8 }); s.tag('something shifts', AT.wall, 1.8);
@@ -232,10 +235,10 @@ export const friday: Chapter = {
         await listen(s, ['lo.2.06', 'lo.2.07'], o, 1.8);
         await listen(s, ['lo.2.08'], o, 2.4);
         c.stop();
-        g.use.remove('eat');
+        g.use.remove('eat'); s.task(null);
         await s.wait(1.6);
         await s.stand(P(3.3, 1.25));
-        s.task('Turn in. Slowly.');
+        s.task('Go to bed. Slowly.', 'The bedroom, off the hall', P(10, 2.6, 1));
         const J = P(6.93, 3.14, 1.35);
         await Promise.race([s.until(() => s.facing(J, 0.4)), s.zone('hall', 'bed'), s.wait(14)]);
         s.task(null);

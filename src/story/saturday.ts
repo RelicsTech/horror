@@ -31,7 +31,7 @@ export const saturday: Chapter = {
         dale.place(P(6.3, -1.0), 0); dale.root.rotation.y = Math.PI; dale.setPose('sledge', 0); dale.feel({ worry: 0.7, down: 0.3 });
         const sl = s.prop('sledge').node; sl.rotation.set(0, 0, 0); carry(s, dale, sl, 0.78);
         const k = s.every((() => { let t = 0; return (dt: number) => { if ((t -= dt) <= 0) { t = 3.6; void s.sfx('knock', AT.front, 1); s.tag('knocking, hard', AT.front, 2.2); } }; })());
-        s.task('Answer the door');
+        s.task('Answer the door', 'The front door', AT.front);
         await s.until(() => g.doors.all.get('door_front')!.isOpen);
         k(); s.task(null); g.use.items.get('door_front')!.enabled = false;
         await talk(s, dale, { dist: 1.7 });
@@ -53,6 +53,7 @@ export const saturday: Chapter = {
         await s.say('da.3.06', { ...a, gap: 0.9 });
         dale.look = null;
         s.free();
+        s.task('See Dale out', '', null);
         await s.hold(dale.walk([P(6.55, 0.95)], 0.8));
         drop(s, sl, P(6.86, 0.62, 0)); sl.quaternion.copy(s.prop('sledge').homeQ); sl.position.copy(s.prop('sledge').home);
         void s.sfx('thud', P(6.9, 0.3, 0.2), 0.8); s.tag('something heavy set down', P(6.9, 0.3, 0.6), 2.4);
@@ -62,6 +63,7 @@ export const saturday: Chapter = {
         await s.hold(dale.walk([P(6.25, 0.5), P(6.25, -1.4)], 1));
         dale.setPose('hat', 1); dale.face2(P(6.3, -9));
         await s.wait(0.9);
+        s.task(null);
         await s.say('da.3.07', { ...a, gap: 1.4 });
         s.go(dale.walk([P(7.4, -3.6), P(8.7, -6.6)], 1.05));
         await s.wait(3.4);
@@ -84,7 +86,7 @@ export const saturday: Chapter = {
         g.player.place(P(4.9, 3.1), 70 * D); s.free(); g.ui.hud(true); g.doors.lock('door_front', 'Half an inch of ice. It moves, and then it doesn\'t.');
         s.go(s.fade(0, 2.4));
         s.go(s.say('hn.3.01', { gap: 0.4 }));
-        s.task('Find the flashlight', 'Kitchen, by the sink');
+        s.task('Find the flashlight', 'On the kitchen counter, by the sink');
         const cracks = s.every((() => { let t = 5; return (dt: number) => { if ((t -= dt) <= 0) { t = 9 + Math.random() * 9; const p = P(-8 + Math.random() * 20, -12, 4); void s.sfx('ice_crack', p, 0.9); s.tag('branch breaking', p, 2); } }; })());
         await s.use('torch', 'Flashlight', 'Take', P(0.32, 3.35, 0.95), { r: 0.26, reach: 2.1 });
         g.has.torch = true; void s.sfx('torch', undefined, 0.5);
@@ -96,16 +98,24 @@ export const saturday: Chapter = {
         s.tag('everything stops', P(3, 3, 2.4), 2.4);
         await s.wait(3.2);
         await s.say('lo.3.01', { ...lo, gap: 1 });
-        s.think('F for the flashlight.', 3);
+        s.task('Turn on the flashlight', 'Press F', null);
         await s.until(() => g.engine.torchOn);
+        s.task(null);
         await s.wait(1.4);
         await s.say('lo.3.02', { at: AT.hallWall, muffle: 0.6, gain: 1, gap: 0.8 });
-        s.task('Start the generator', 'Power room, off the switch room. Fuel, then choke, then the key.');
         s.go((async () => { await s.zone('switch'); await s.wait(1.4); s.tag('footsteps, very slow', P(4.6, 13.6, 0.2), 2.6); await s.wait(3.5); await s.say('hn.3.05'); })());
         // ---- the generator wants patience
         const V = s.prop('fuelvalve').node, K = s.prop('genkey').node, C = s.prop('choke').node, G = P(11.35, 11.0, 0.6);
-        let fuel = -1, choke = false, t = 0;
-        s.every((dt) => (t += dt));
+        let fuel = -1, choke = false, t = 0, step = '';
+        // the goal line follows the machine, so nobody has to remember what he said
+        const next = (sub: string, at: THREE.Object3D | null) => { if (step !== sub) s.task('Start the generator', (step = sub), at); };
+        const steps = s.every((dt) => {
+          t += dt;
+          if (fuel < 0) next('Power room, off the switch room. Open the fuel valve first.', V);
+          else if (!choke) next('Now hold to pull out the choke', C);
+          else if (t - fuel < 4) next('Let the fuel run a few seconds before the key', null);
+          else next('Now hold the key', K);
+        });
         const done = s.hold(new Promise<void>((ok) => {
           g.use.add({ id: 'g1', label: 'Fuel valve', verb: 'Open', at: V, r: 0.13, use: () => { g.use.remove('g1'); fuel = t; V.rotation.z = Math.PI / 2; void s.sfx('valve', G, 0.6); s.tag('fuel trickling', G, 3); } });
           g.use.add({ id: 'g2', label: 'Choke', verb: 'Pull out', at: C, r: 0.12, hold: 0.9, use: () => { g.use.remove('g2'); choke = true; C.position.z += 0.03; void s.sfx('clip', G, 0.6); s.tag('click', G, 1.2); } });
@@ -117,7 +127,7 @@ export const saturday: Chapter = {
           } });
         }));
         await done;
-        s.task(null);
+        steps(); s.task(null);
         void s.sfx('gen_start', G, 0.9); await s.wait(1.6);
         g.amb.point('gen', 'loop/generator', G, 0.7, 1.4); s.tag('generator running', G, 3.4);
         g.world.dark(); g.world.lamps({ pw: 1, hall: 0.55, hub: 1, pilot: 1, lamp: 0.7 }); g.world.unsteady('sw', 0.35, 'dying'); g.world.unsteady('pw', 1, 'bulb');
@@ -133,18 +143,23 @@ export const saturday: Chapter = {
         browse(s, 'sat'); g.ui.hud(true); g.amb.storm = 1.9;
         if ((g.engine.post.u.uFade.value as number) > 0) s.go(s.fade(0, 0.8));
         g.amb.point('gen', 'loop/generator', GEN, 0.7, 1.4);
+        s.task('Go back into the switch room', 'Through the power room door', P(6.4, 11.4, 1.2));
         await s.until(() => g.level.current === 'switch' && !s.near(P(11, 12), 1.4));
+        s.task(null);
         await s.wait(0.6);
         await s.say('lo.3.03', { ...FRONT, gap: 0.6 });
         await s.say('lo.3.04', { ...BACK, gap: 0.6 });
-        s.task('Look behind the blank plate', 'Third bay from the door');
         const plate = s.prop('plate3').node, scr = [[-0.26, 0.12], [0.26, 0.12], [0.26, -0.12], [-0.26, -0.12]];
         let n = 0;
-        await s.hold(new Promise<void>((ok) => scr.forEach(([x, y], i) => g.use.add({ id: 'scr' + i, label: 'Brass screw', verb: 'Undo', at: plate, offset: new THREE.Vector3(x, y, 0.02), r: 0.08, reach: 1.7, hold: 1.0, onHold: (k) => { if (k < 0.04) void s.sfx('screw', plate, 0.5); }, use: () => { g.use.remove('scr' + i); void s.sfx('screw_drop', plate, 0.5); if (++n === 4) ok(); } }))));
+        const plan = () => s.task('Look behind the blank plate', n ? `${4 - n} ${n === 3 ? 'screw' : 'screws'} left` : 'Third bay from the door. Hold on each of its four screws.');
+        plan();
+        await s.hold(new Promise<void>((ok) => scr.forEach(([x, y], i) => g.use.add({ id: 'scr' + i, label: 'Brass screw', verb: 'Undo', at: plate, offset: new THREE.Vector3(x, y, 0.02), r: 0.08, reach: 1.7, hold: 1.0, onHold: (k) => { if (k < 0.04) void s.sfx('screw', plate, 0.5); }, use: () => { g.use.remove('scr' + i); void s.sfx('screw_drop', plate, 0.5); if (++n === 4) ok(); else plan(); } }))));
+        s.task(null);
         const home = plate.position.clone();
         await s.tween(0.7, (k) => { plate.position.set(home.x + 0.05 * k, home.y - 0.95 * k * k, home.z + 0.14 * k); plate.rotation.x = -0.25 * k; });
         void s.sfx('plate_drop', plate, 0.8); s.tag('steel plate', plate, 1.6);
         await s.wait(0.8);
+        s.task('Take out what is in there');
         await s.use('purse', 'Red purse', 'Take it out', s.prop('purse').node, { r: 0.2, offset: new THREE.Vector3(0, 0.1, 0) });
         s.show('purse', false); void s.sfx('leather', undefined, 0.5);
         s.task(null);
@@ -153,7 +168,7 @@ export const saturday: Chapter = {
         await s.lines(['hn.3.02', { gap: 1 }], ['hn.3.06', { gap: 1 }]);
         g.flags.purse = true;
         void s.sfx('buzz', undefined, 0.5);
-        s.task('One bar of signal', 'Marcus is on the other end of it');
+        s.task('One bar of signal', 'Marcus is on the other end of it', null);
         s.g.input.enabled = true;
         await s.wait(1.6);
         const told = g.flags.told;
@@ -170,7 +185,7 @@ export const saturday: Chapter = {
           await s.say('hn.3.03b', { gap: 1.2 });
           await s.say('lo.3.06', { ...FRONT, gap: 1 });
         }
-        s.task('Go back to the front room');
+        s.task('Go back to the front room', 'Across the hall', P(5.6, 3.4, 1.2));
         await s.zone('hall', 'living');
         await s.wait(2);
         await s.say('lo.3.07', { at: AT.hallWall, muffle: 0.55, gain: 1, gap: 1.6 });
