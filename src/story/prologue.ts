@@ -34,6 +34,7 @@ export const prologue: Chapter = {
     dress(s, [], { tod: 'night', lamps: { dceil: 1, dtask: 1, dmon: 1 }, hearing: 1 });
     s.g.has = { glasses: false, torch: false };
     s.g.setGlasses(false, true);
+    s.g.player.place(s.at('seat'), 0);
     const c = s.g.screens;
     c.cad = { unit: 'ON SCENE', rows: [], call: { live: false, rows: [['LOCATION', 'HWY 30 / MILE 291'], ['TYPE', 'LIVESTOCK IN ROAD'], ['UNIT', '4-12'], ['CLEARED', '01:34']] }, caret: true, clock: '01:34' };
   },

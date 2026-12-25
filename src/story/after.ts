@@ -7,6 +7,7 @@ export const after: Chapter = {
   setup(s) {
     dress(s, [], { tod: 'night', lamps: { dceil: 0.9, dtask: 1, dmon: 1 }, hearing: 1 });
     s.g.has = { glasses: false, torch: false }; s.g.setGlasses(false, true);
+    s.g.player.place(s.at('seat'), 0);
     Object.assign(s.g.names, { h: 'Caller', co: 'Cody' });
   },
   beats: [

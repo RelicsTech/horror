@@ -63,7 +63,7 @@ export class Ambience {
     this.music?.stop(fade);
     this.music = null;
     if (!id) return;
-    const s = await this.g.audio.play('music/' + id, { bus: 'music', gain, direct: true, fadeIn: fade });
+    const s = await this.g.audio.play('music/' + id, { bus: 'music', gain, direct: true, loop: true, fadeIn: fade });
     if (this.musicId === id) this.music = s; else s?.stop(0.5);
   }
   reset() {

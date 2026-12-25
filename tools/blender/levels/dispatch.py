@@ -36,7 +36,7 @@ def desk_chair(p, r):
 def console(x, first):
     """One position: curved desk, stacked screens, task lamp, the debris of a night shift."""
     top = [(-.95, .42), (.95, .42), (1.02, 1.12), (-1.02, 1.12)]
-    solid(box('dt', (1.98, .72, .034), (x, .78, .735), 'laminate', bevel=.008, seg=2)); box('de', (1.98, .03, .05), (x, .42, .73), 'plastic_black', bevel=.012, seg=3)
+    Ctx.kind = 'lm'; solid(box('dt', (1.98, .72, .034), (x, .78, .735), 'laminate', bevel=.008, seg=2)); box('de', (1.98, .03, .05), (x, .42, .73), 'plastic_black', bevel=.012, seg=3); Ctx.kind = 'vc'
     for s in (-1, 1): box('dl', (.04, .66, .72), (x + s * .95, .78, .36), 'plastic_grey', bevel=.004)
     box('dm', (1.9, .02, .5), (x, 1.10, .46), 'plastic_grey', bevel=0)
     monitor((x - .32, .82, 1.13), 0, 'scr_cad' if first else 'scr_cad2', .56, .35); monitor((x - .92 + .03, .70, 1.13), 24, 'scr_map' if first else 'scr_cad2', .50, .31); 
@@ -48,8 +48,9 @@ def console(x, first):
     keyboard((x - .28, .56, .752), 0); box('ms', (.06, .10, .028), (x + .08, .55, .766), 'plastic_black', bevel=.012, seg=3); box('mp', (.22, .19, .003), (x + .08, .56, .754), 'rubber', bevel=0)
     # gooseneck lamp
     tube('gn', [(x + .30, 1.02, .75), (x + .30, 1.02, 1.05), (x + .27, .92, 1.24), (x + .20, .78, 1.22)], .009, 'iron_black', seg=8); lathe('gs', [(.012, .05), (.045, .03), (.055, -.01), (.05, -.012), (.03, .02)], (x + .19, .76, 1.19), 'trim_green', seg=20); lathe('gb', [(0, 0), (.02, .008), (.022, .024), (0, .034)], (x + .19, .76, 1.175), 'disp_task', seg=12)
-    light('dtask', 'SPOT', (x + .19, .75, 1.16), 9, (1, .80, .56), .03, rot=(-14, 0, 0), spot=128, blend=.9)
-    light('dmon', 'AREA', (x - .32, .78, 1.13), 3.2, (.60, .76, 1), .5, rot=(90, 0, 180), size_y=.32); light('dmon', 'AREA', (x - .86, .66, 1.13), 2.0, (.86, .9, 1), .4, rot=(90, 0, 204), size_y=.3)
+    light('dtask', 'SPOT', (x + .19, .74, 1.158), 22, (1, .80, .56), .02, rot=(-10, 0, 0), spot=138, blend=1)
+    light('dtask', 'POINT', (x - .3, .98, 1.02), 5, (.62, .74, 1), .12)
+    light('dmon', 'AREA', (x - .32, .78, 1.13), 7, (.60, .76, 1), .5, rot=(90, 0, 180), size_y=.32); light('dmon', 'AREA', (x - .86, .66, 1.13), 5, (.86, .9, 1), .4, rot=(90, 0, 204), size_y=.3)
 
 
 def build():
@@ -58,16 +59,16 @@ def build():
     Ctx.kind = 'vc'; r = R.Random(2)
     for i in range(1, 13): bbox('g', (-3.2 + i * .6 - .012, -3.2, H - .006), (-3.2 + i * .6 + .012, 1.9, H), 'white_paint', bevel=0)
     for i in range(1, 9): bbox('g', (-3.2, -3.2 + i * .6 - .012, H - .005), (4.4, -3.2 + i * .6 + .012, H), 'white_paint', bevel=0)
-    for x, y in ((-.2, -1.5), (2.8, -1.5)): box('tr', (1.18, .58, .02), (x, y, H - .012), 'disp_ceiling', bevel=0); light('dceil', 'AREA', (x, y, H - .05), 20, (.86, .92, 1), 1.1, size_y=.5)
+    for x, y in ((-.2, -1.5), (2.8, -1.5)): box('tr', (1.18, .58, .02), (x, y, H - .012), 'disp_ceiling', bevel=0); light('dceil', 'AREA', (x, y, H - .05), 62, (.86, .92, 1), 1.1, size_y=.5)
     for a, b in (((-3.2, 1.88), (4.4, 1.9)), ((-3.2, -3.2), (-3.18, 1.9)), ((4.38, -3.2), (4.4, 1.9))): bbox('sk', (*a, 0), (*b, .1), 'plastic_black', bevel=.003)
     console(0, True); console(2.32, False); desk_chair((2.32, -.02, 0), -16); desk_chair((-1.9, -1.9, 0), 130)
     # wall: county map, clocks for two zones, status board
-    quad('mp', 1.5, 1.15, (-.9, 1.893, 1.72), 'pr_map'); [box('mf', (1.58, .03, .035), (-.9, 1.885, 1.72 + s * .59), 'oak', bevel=.004) for s in (-1, 1)]; [box('mf', (.035, .03, 1.2), (-.9 + s * .77, 1.885, 1.72), 'oak', bevel=.004) for s in (-1, 1)]
+    quad('mp', 1.5, 1.15, (-.9, 1.893, 1.72), 'pr_map', kind='lm'); [box('mf', (1.58, .03, .035), (-.9, 1.885, 1.72 + s * .59), 'oak', bevel=.004) for s in (-1, 1)]; [box('mf', (.035, .03, 1.2), (-.9 + s * .77, 1.885, 1.72), 'oak', bevel=.004) for s in (-1, 1)]
     model('wall_clock', (1.15, 1.89, 2.05), 0, 1.1, pivot='back'); box('wb', (1.3, .02, .8), (2.7, 1.885, 1.7), 'white_paint', bevel=.003)
     for i in range(6): box('mk', (r.uniform(.3, .9), .002, .012), (2.45 + r.uniform(-.05, .1), 1.873, 1.98 - i * .1), r.choice(('wire_blue', 'plastic_black', 'red_paint')), bevel=0)
     quad('ps', .42, .58, (3.75, 1.893, 1.62), 'pr_poster')
     # desk clutter
-    place(mug, (.36, .60, .752), 40, 'ceramic_blue'); place(mug, (1.75, .55, .752), 200); model('office_notepads', (-.72, .50, .753), 14, .8, only=['yellow_pad']); model('stationery_supplies', (.42, .98, .753), 0, 1, only=['pencilcup', 'pen_blue'])
+    place(mug, (.36, .60, .752), 40, 'ceramic_blue'); place(mug, (1.75, .55, .752), 200); model('office_notepads', (-.72, .50, .753), 14, .8, only=['yellow_pad']); model('stationery_supplies', (.42, .98, .753), 0, 1, only=['pencilcup'])
     model('potted_plant_04', (-.62, .98, .753), 0, .9); model('binder_notebook', (3.05, .62, .753), 80, .9, only=['closed']); model('plastic_thermos', (2.95, .92, .753), 0, 1); model('potted_plant_04', (3.12, 1.0, .753), 30, .8)
     box('tis', (.23, .12, .08), (1.46, .98, .793), 'ceramic_blue', bevel=.006); model('stationery_supplies', (2.75, .98, .753), 0, 1, only=['pencilcup'])
     # rest of the room, mostly dark behind her

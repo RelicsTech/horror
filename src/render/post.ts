@@ -20,7 +20,7 @@ export class Post {
     uTime: { value: 0 },
     uExposure: { value: 1 },
     uGrain: { value: 1 },
-    uFade: { value: 1 },
+    uFade: { value: 0 },
     uFadeCol: { value: new THREE.Color(0, 0, 0) },
     uSat: { value: 0.92 },
     uWarm: { value: 0 },
@@ -86,7 +86,7 @@ export class Post {
         // eyelids
         float lid=smoothstep(0.,.10,abs(vUv.y-.5)-(.62*(1.-uLid))); c*=1.-lid*step(.001,uLid);
         c=pow(max(c,0.),vec3(1./uGamma));
-        c=mix(uFadeCol,c,uFade);
+        c=mix(c,uFadeCol,uFade);
         c+=(h(gl_FragCoord.xy+uTime)-.5)/255.;
         gl_FragColor=vec4(c,1.);
       }`,

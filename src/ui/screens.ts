@@ -32,7 +32,7 @@ export class Screens {
       const cv = document.createElement('canvas');
       cv.width = w; cv.height = h;
       const tex = new THREE.CanvasTexture(cv);
-      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.flipY = false; // glTF UVs run top-down
       this.s.set(n, (s = { cv, tex, draw, every, next: 0 }));
     }
     s.draw = draw; s.every = every; s.next = 0;
@@ -83,6 +83,7 @@ export class Screens {
     a.setPose('call', 0);
     // sRGB-encoded 8-bit target so the laptop shows it like any other video
     const rt = new THREE.WebGLRenderTarget(400, 252, { samples: 2, type: THREE.HalfFloatType });
+    rt.texture.wrapT = THREE.RepeatWrapping; rt.texture.repeat.y = -1; rt.texture.offset.y = 1; // glTF UVs run top-down, render targets do not
     this.call = { rt, scene, cam, a };
     return a;
   }
