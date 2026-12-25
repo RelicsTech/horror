@@ -18,7 +18,7 @@ an asset allow for the ten-minute cache before testing.
 URL=https://relicstech.site/inaudible/ node tools/qa/release.mjs
 ```
 
-First published 25 December 2026 in RelicsTech/website, commit 3c62392.
+First published 25 December 2026 in RelicsTech/website, commit 3c62392. The new story replaced it the same day.
 
 ## Take it down
 
