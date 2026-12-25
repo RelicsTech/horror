@@ -104,4 +104,4 @@ export class Director {
     } catch (e) { if (!(e instanceof Cut)) throw e; }
   }
 }
-function keepBasics(g: Game) { g.flags.quietCaps = false; g.amb.stopPoints(); void g.amb.score(null, 0, 3); g.engine.post.u.uFadeCol.value.set('#000'); }
+function keepBasics(g: Game) { g.ui.task(null); g.flags.quietCaps = false; g.amb.stopPoints(); void g.amb.score(null, 0, 3); g.engine.post.u.uFadeCol.value.set('#000'); }

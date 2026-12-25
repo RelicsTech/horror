@@ -257,8 +257,11 @@ export const thursday: Chapter = {
         s.task('Find out who said that');
         const spots: [string, string, THREE.Vector3, string][] = [['c1', 'Shower curtain', P(11.95, 8.8, 1.3), 'Nobody.'], ['c2', 'Closet', P(8.85, 4.1, 0.9), 'Coats. One suitcase.'], ['c3', 'Under the bed', P(11.4, 2.4, 0.3), 'Dust, and one sock.'], ['c4', 'Back door', P(0.2, 6.95, 1.1), 'Still iced to its frame. Nobody came through that.']];
         let seen = 0;
+        const back = g.use.items.get('door_back'); if (back) back.enabled = false; // the check below stands in for its handle
         for (const [id, n, at, t] of spots) s.look(id, n, at, () => { g.use.remove(id); seen++; s.think(t); }, 'Check', 0.35);
         await s.until(() => seen >= 3);
+        for (const [id] of spots) g.use.remove(id);
+        if (back) back.enabled = true;
         await s.wait(1.4);
         await s.say('hn.1.14');
         s.task('Go to bed');
@@ -284,7 +287,7 @@ export const thursday: Chapter = {
         g.world.setTime('night'); g.world.lamps({ bed: 1, living: 0, lamp: 0, hall: 0, bath: 0, head: 0 });
         s.put('tablet', P(12.12, 3.4, 0.6), 100);
         s.g.screens.show('scr_tablet', Screens.sidenote('Speaker 2', 'Heard 211 times. First heard December 9.', 'Name this speaker'), 512, 340, 5);
-        g.player.place(P(10.95, 2.9), -35 * (Math.PI / 180), -0.35); s.free(); g.ui.hud(true); g.player.canMove = true;
+        g.player.place(P(11.3, 3.42), -60 * (Math.PI / 180), -0.35); s.free(); g.ui.hud(true); g.player.canMove = true;
         s.go(s.fade(0, 1.2));
         await s.wait(1.6);
         s.think('Say it again. Go on. I was looking right at you.');
