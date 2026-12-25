@@ -32,6 +32,9 @@ export class Ui {
   constructor(private g: Game, private root: HTMLElement) {
     root.append(this.promptEl, this.taskEl, this.saveEl, this.battEl, this.cardEl);
     this.hud(false);
+    // text is laid out for a 1500 x 860 window and grows with bigger ones
+    const fit = () => document.documentElement.style.setProperty('--ui', Math.min(2.6, Math.max(1, Math.min(innerWidth / 1500, innerHeight / 860))).toFixed(3));
+    addEventListener('resize', fit); fit();
   }
 
   applyText(s: Settings) {
@@ -99,6 +102,15 @@ export class Ui {
     setTimeout(() => el.remove(), 480);
     (this.stack[this.stack.length - 1]?.querySelector('button') as HTMLElement | null)?.focus({ preventScroll: true });
   }
+  /** A menu page over another screen: Escape goes back one step. */
+  private page(el: HTMLElement) {
+    const key = (e: KeyboardEvent) => {
+      if (!el.isConnected || !this.stack.includes(el)) removeEventListener('keydown', key);
+      else if (e.code === 'Escape' && this.stack[this.stack.length - 1] === el) { removeEventListener('keydown', key); this.close(el); }
+    };
+    addEventListener('keydown', key);
+    this.open(el);
+  }
   closeAll() { for (const e of [...this.stack]) this.close(e); }
   get busy() { return this.stack.length > 0; }
 
@@ -141,22 +153,22 @@ export class Ui {
     return el;
   }
   private confirm(t: string, body: string, yes: string, f: () => void) {
-    const el = h('div', 'screen veil', `<div class="panel" style="width:min(460px,92vw)"><h2>${esc(t)}</h2><p>${esc(body)}</p><div class="menu"></div></div>`);
+    const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(460px * var(--ui)),92vw)"><h2>${esc(t)}</h2><p>${esc(body)}</p><div class="menu"></div></div>`);
     const m = el.querySelector('.menu')!;
     const a = h('button', '', esc(yes)), b = h('button', '', 'Go back');
     a.onclick = () => { this.close(el); f(); };
     b.onclick = () => this.close(el);
     m.append(b, a);
-    this.open(el);
+    this.page(el);
   }
   private chapters() {
-    const el = h('div', 'screen veil', `<div class="panel" style="width:min(460px,92vw)"><h2>Chapters</h2><div class="menu"></div></div>`);
+    const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(460px * var(--ui)),92vw)"><h2>Chapters</h2><div class="menu"></div></div>`);
     const m = el.querySelector('.menu')!;
     for (const [id, n] of [['prologue', 'Console 3'], ['thursday', 'Thursday'], ['friday', 'Friday'], ['saturday', 'Saturday'], ['sunday', 'Sunday'], ['after', 'After']]) {
       const b = h('button', '', n); b.onclick = () => { this.close(el); this.onMenu.chapter(id); }; m.append(b);
     }
     const b = h('button', '', 'Go back'); b.style.marginTop = '14px'; b.onclick = () => this.close(el); m.append(b);
-    this.open(el);
+    this.page(el);
   }
 
   pause() {
@@ -164,7 +176,7 @@ export class Ui {
     this.g.paused = true;
     this.modal();
     this.g.audio.suspend(true);
-    const el = h('div', 'screen veil', `<div class="panel" style="width:min(460px,92vw)"><h2>Paused</h2><div class="menu"></div></div>`);
+    const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(460px * var(--ui)),92vw)"><h2>Paused</h2><div class="menu"></div></div>`);
     const m = el.querySelector('.menu')!;
     const back = () => { this.close(el); removeEventListener('keydown', key); this.g.audio.suspend(false); this.g.paused = false; this.unmodal(); };
     // Chrome refuses to re-lock the pointer for a moment after Escape releases it, so ignore Escape briefly
@@ -180,16 +192,16 @@ export class Ui {
   }
 
   controls() {
-    const el = h('div', 'screen veil', `<div class="panel" style="width:min(560px,92vw)"><h2>Controls</h2><div class="keys">
+    const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(560px * var(--ui)),92vw)"><h2>Controls</h2><div class="keys">
       <kbd>W A S D</kbd><span>Walk</span><kbd>Mouse</kbd><span>Look</span><kbd>Click or E</kbd><span>Use, pick up, hold</span><kbd>Shift</kbd><span>Walk faster</span>
       <kbd>C</kbd><span>Crouch, where there is room to</span><kbd>G</kbd><span>Glasses on or off</span><kbd>F</kbd><span>Flashlight</span><kbd>1 2 3</kbd><span>Choose what to say</span><kbd>Esc</kbd><span>Pause</span></div><div class="foot"><button>Go back</button></div></div>`);
     (el.querySelector('.foot button') as HTMLElement).onclick = () => this.close(el);
-    this.open(el);
+    this.page(el);
   }
   about() {
-    const el = h('div', 'screen veil', `<div class="panel" style="width:min(640px,92vw)"><h2>About</h2><p>A story about a woman who was paid to listen, and a man who wasn't.</p><p>Contains: a stalker, the death of a woman (not shown), abduction, threat, and grief. There are no jump-scare screams.</p><p>Every sound that matters is captioned. The game can be played to the end without hearing any of it. Text size, caption backgrounds, unfiltered dialogue and a gentler version of the hardest scenes are in Settings under Access.</p><p>All voices are original and computer-generated from written descriptions. They imitate nobody. Scanned props and materials are CC0, from Poly Haven and MakeHuman.</p><div class="foot"><button>Go back</button></div></div>`);
+    const el = h('div', 'screen veil', `<div class="panel" style="width:min(calc(640px * var(--ui)),92vw)"><h2>About</h2><p>A story about a woman who was paid to listen, and a man who wasn't.</p><p>Contains: a stalker, the death of a woman (not shown), abduction, threat, and grief. There are no jump-scare screams.</p><p>Every sound that matters is captioned. The game can be played to the end without hearing any of it. Text size, caption backgrounds, unfiltered dialogue and a gentler version of the hardest scenes are in Settings under Access.</p><p>All voices are original and computer-generated from written descriptions. They imitate nobody. Scanned props and materials are CC0, from Poly Haven and MakeHuman.</p><div class="foot"><button>Go back</button></div></div>`);
     (el.querySelector('.foot button') as HTMLElement).onclick = () => this.close(el);
-    this.open(el);
+    this.page(el);
   }
 
   settings() {
@@ -224,11 +236,20 @@ export class Ui {
         }
         rows.append(r);
       }
+      if (tab === 'Picture' && document.fullscreenEnabled) {
+        const r = h('div', 'row', '<label>Full screen</label><div class="ctl"><div class="seg"></div></div>'), seg = r.querySelector('.seg')!;
+        const mark = () => seg.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', String(!!document.fullscreenElement === !!i)));
+        for (const [n, f] of [['Off', () => document.fullscreenElement && document.exitFullscreen()], ['On', () => document.documentElement.requestFullscreen()]] as const) {
+          const b = h('button', '', n); b.setAttribute('aria-label', `Full screen: ${n}`);
+          b.onclick = async () => { try { await f(); } catch { /* the browser said no; the switch shows the truth */ } mark(); }; seg.append(b);
+        }
+        document.onfullscreenchange = mark; mark(); rows.prepend(r);
+      }
     };
     draw('Sound');
     (el.querySelector('.b') as HTMLElement).onclick = () => this.close(el);
     (el.querySelector('.r') as HTMLElement).onclick = () => { Object.assign(s, DEFAULTS); this.g.applySettings(); draw('Sound'); };
-    this.open(el);
+    this.page(el);
   }
 
   // ---------------------------------------------------------------- in-story interfaces
@@ -342,6 +363,6 @@ export class Ui {
   static img(n: string) { return url('img/' + n); }
 
   fatal(msg: string) {
-    this.root.append(h('div', 'screen veil on', `<div class="panel" style="width:min(560px,92vw)"><h2>The picture stopped</h2><p>${esc(msg)}</p><div class="menu"><button onclick="location.reload()">Reload the page</button></div></div>`));
+    this.root.append(h('div', 'screen veil on', `<div class="panel" style="width:min(calc(560px * var(--ui)),92vw)"><h2>The picture stopped</h2><p>${esc(msg)}</p><div class="menu"><button onclick="location.reload()">Reload the page</button></div></div>`));
   }
 }
