@@ -14,7 +14,7 @@ from lib import *
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 ap = argparse.ArgumentParser()
 ap.add_argument('level'); ap.add_argument('--fast', action='store_true'); ap.add_argument('--only', default='')
-ap.add_argument('--no-bake', action='store_true'); ap.add_argument('--vc', action='store_true', help='vertex light only; keep the lightmaps'); ap.add_argument('--lm', default='', help='with --vc: light groups whose lightmaps are baked again'); ap.add_argument('--groups', default=''); ap.add_argument('--out', default='')
+ap.add_argument('--encode', action='store_true'); ap.add_argument('--no-bake', action='store_true'); ap.add_argument('--vc', action='store_true', help='vertex light only; keep the lightmaps'); ap.add_argument('--lm', default='', help='with --vc: light groups whose lightmaps are baked again'); ap.add_argument('--groups', default=''); ap.add_argument('--out', default='')
 A = ap.parse_args()
 OUT = os.path.join(ROOT, A.out or '.cache/raw/levels'); CACHE = os.path.join(ROOT, '.cache', A.level + ('_fast' if A.fast else ''))
 os.makedirs(OUT, exist_ok=True); os.makedirs(CACHE, exist_ok=True)
@@ -45,12 +45,14 @@ def oidn(f):
     return out if out is not None and out.max() > 0 else None
 
 
-def denoise(a, guide=None):
+# lamps seen through shades and against bare bulbs throw stray bright texels; daylight is speckled all over and must keep its sum
+SPECKS = ('lamp', 'bed', 'crawl')
+def denoise(a, specks=False):
     """OIDN on the lightmap, with empty texels filled first so islands don't bleed into black."""
     rgb = a[..., :3].astype(np.float32); m = a[..., 3] > .5
     f = dilate(rgb, m, 24)
     # a lone texel far brighter than its neighbours is a stray light path; the filter would smear it into a stain
-    y = f.max(-1); med = np.maximum(cv2.medianBlur(y, 5), 1e-4); f *= np.minimum(1, 2.5 * med / np.maximum(y, 1e-6))[..., None]
+    if specks: y = f.max(-1); med = np.maximum(cv2.medianBlur(y, 5), 1e-4); f *= np.minimum(1, 2.5 * med / np.maximum(y, 1e-6))[..., None]
     out = oidn(f)
     if out is not None: f = out
     return dilate(np.where(m[..., None], f, 0), m, 16)
@@ -64,6 +66,25 @@ def dilate(rgb, m, n):
         new = (w == 0) & (c > 0)
         rgb[new] = s[new] / c[new][:, None]; w[new] = 1
     return rgb
+
+
+def encode_lm(z, i, g_, name, gain):
+    f = f'{CACHE}/{z}_lm_{g_}.npy'
+    if not os.path.exists(f): return
+    a = denoise(np.load(f).astype(np.float32), g_ in SPECKS)
+    gain[z][i] = float(np.clip(np.percentile(a.max(-1)[a.max(-1) > 0], 99.9), .02, lib.IRR_MAX)); e = np.sqrt(np.clip(lib.tame(np.maximum(np.nan_to_num(a), 0), gain[z][i]) / gain[z][i], 0, 1)); e = np.round(np.nan_to_num(e) * 255).astype(np.uint8)
+    # row 0 of a Blender image is the bottom; UVs were flipped on export
+    cv2.imwrite(f'{OUT}/{name}', e[::-1, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, 92])
+
+
+def encode_only():
+    """--encode: filter and write the lightmaps again from the last bake, without building the scene."""
+    L = importlib.import_module('levels.' + A.level); pj = f'{OUT}/{A.level}.json'; J = json.load(open(pj))
+    gain = {z['name']: z['gain'] for z in J['zones']}
+    for z in J['zones']:
+        for i, g_ in enumerate(z['groups']):
+            if i < len(z['lm']): encode_lm(z['name'], i, g_, z['lm'][i], gain); log(z['name'], g_, round(gain[z['name']][i], 3))
+    json.dump(J, open(pj, 'w'), indent=1)
 
 
 def main():
@@ -169,13 +190,7 @@ def main():
         if (z, 'lm') in merged:
             o = merged[z, 'lm']
             glb.add(z + '_lm', lib.mesh_arrays(o), extras=dict(kind='lm'))
-            for i, g_ in enumerate(d['groups']):
-                f = f'{CACHE}/{z}_lm_{g_}.npy'
-                if not os.path.exists(f): continue
-                a = denoise(np.load(f).astype(np.float32))
-                gain[z][i] = float(np.clip(np.percentile(a.max(-1)[a.max(-1) > 0], 99.9), .02, lib.IRR_MAX)); e = np.sqrt(np.clip(lib.tame(np.maximum(np.nan_to_num(a), 0), gain[z][i]) / gain[z][i], 0, 1)); e = np.round(np.nan_to_num(e) * 255).astype(np.uint8)
-                # row 0 of a Blender image is the bottom; UVs were flipped on export
-                cv2.imwrite(f'{OUT}/{files[i]}', e[::-1, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, 92])
+            for i, g_ in enumerate(d['groups']): encode_lm(z, i, g_, files[i], gain)
         if (z, 'vc') in merged:
             o = merged[z, 'vc']
             for i in range(3):
@@ -198,4 +213,4 @@ def main():
     json.dump(dict(name=A.level, zones=zones, collision=A.level + '_col.glb', probes=A.level + '_probes.json', markers=mk), open(f'{OUT}/{A.level}.json', 'w'), indent=1)
     log('done')
 
-main()
+encode_only() if A.encode else main()
