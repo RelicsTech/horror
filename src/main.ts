@@ -1,0 +1,21 @@
+import * as THREE from 'three';
+import { Engine } from './core/engine';
+import { Assets } from './core/assets';
+import { Level } from './core/level';
+import { LightRig } from './render/lighting';
+import { Player } from './core/player';
+import { Input } from './core/input';
+import { loadSettings } from './game/settings';
+const e = new Engine(document.getElementById('view') as HTMLCanvasElement);
+const a = new Assets(e.renderer), rig = new LightRig(), input = new Input(e.canvas), pl = new Player(e.camera);
+(async () => {
+  await a.init();
+  const l = await Level.open(new URLSearchParams(location.search).get('level') ?? 'proto', a, rig, e.env);
+  await l.load([...l.def.zones.map((z) => z.name)]);
+  e.scene.add(l.scene); pl.bvh = l.bvh; pl.place(l.marker('start').pos, l.marker('start').yaw);
+  rig.set('day', 1); rig.set('lamp', 1);
+  input.enabled = true;
+  e.onFrame = (dt) => { pl.update(dt, input); l.update(pl.head); if (input.consume('light')) e.torchOn = !e.torchOn; input.endFrame(); };
+  e.apply(loadSettings()); e.start();
+  Object.assign(window, { G: { e, a, l, rig, pl, input, THREE } });
+})();

@@ -1,0 +1,1 @@
+{"wall":{"color":"#c9c6b4","rough":0.6},"floor":{"color":"#8a5a4a","rough":0.35},"wood":{"color":"#a5754a","rough":0.5},"steel":{"color":"#aaaaaa","rough":0.3,"metal":0.8},"bulb":{"color":"#ffffff","emit":"lamp","emitColor":"#ffd9a0","emitPower":6}}

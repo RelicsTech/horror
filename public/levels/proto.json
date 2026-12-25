@@ -1,0 +1,40 @@
+{
+ "name": "proto",
+ "zones": [
+  {
+   "name": "room",
+   "glb": "proto_room.glb",
+   "groups": [
+    "day",
+    "lamp"
+   ],
+   "lm": [
+    "proto_room_0.webp",
+    "proto_room_1.webp"
+   ],
+   "sees": [],
+   "box": [
+    [
+     -3,
+     -1,
+     -3,
+     3,
+     4,
+     3
+    ]
+   ]
+  }
+ ],
+ "collision": "proto_col.glb",
+ "probes": "proto_probes.json",
+ "markers": {
+  "start": {
+   "p": [
+    0.0,
+    0.0,
+    2.0
+   ],
+   "r": 0.0
+  }
+ }
+}

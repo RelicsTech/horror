@@ -1,0 +1,224 @@
+import * as THREE from 'three';
+import { MeshBVH } from 'three-mesh-bvh';
+import { Assets } from './assets';
+import { LightRig, ProbeField, ZoneLight, patchBaked } from '../render/lighting';
+
+export interface ZoneDef {
+  name: string;
+  glb: string;
+  groups: string[];
+  lm: string[];
+  /** metres, three.js space */
+  box: [number, number, number, number, number, number][];
+  /** zones that can be seen from here */
+  sees: string[];
+}
+export interface LevelDef {
+  name: string;
+  zones: ZoneDef[];
+  collision: string;
+  probes: string;
+  markers: Record<string, { p: [number, number, number]; r: number; [k: string]: any }>;
+}
+
+/** A movable or switchable thing exported on its own node: a door, a kettle, the purse. */
+export class Prop {
+  readonly cube = Array.from({ length: 6 }, () => new THREE.Vector3());
+  readonly home = new THREE.Vector3();
+  readonly homeQ = new THREE.Quaternion();
+  constructor(
+    readonly name: string,
+    readonly node: THREE.Object3D,
+    readonly zone: string,
+  ) {
+    this.home.copy(node.position);
+    this.homeQ.copy(node.quaternion);
+  }
+}
+
+class Zone {
+  root = new THREE.Group();
+  dyn = new THREE.Group();
+  loaded: Promise<void> | null = null;
+  ready = false;
+  light: ZoneLight;
+  constructor(
+    readonly def: ZoneDef,
+    rig: LightRig,
+  ) {
+    this.light = new ZoneLight(rig, def.groups);
+    this.root.visible = this.dyn.visible = false;
+  }
+  contains(p: THREE.Vector3) {
+    return this.def.box.some((b) => p.x >= b[0] && p.x <= b[3] && p.y >= b[1] && p.y <= b[4] && p.z >= b[2] && p.z <= b[5]);
+  }
+}
+
+/** One place: zones that stream in, collision, probes, named markers and movable props. */
+export class Level {
+  readonly scene = new THREE.Group();
+  readonly zones = new Map<string, Zone>();
+  readonly props = new Map<string, Prop>();
+  readonly probes = new ProbeField();
+  bvh!: MeshBVH;
+  markers: LevelDef['markers'] = {};
+  current = '';
+  private emitters: { m: THREE.MeshStandardMaterial; g: string; p: number }[] = [];
+  private lastVersion = -1;
+  /** materials that a canvas draws into, by slot name */
+  readonly screens = new Map<string, THREE.MeshStandardMaterial[]>();
+
+  constructor(
+    readonly def: LevelDef,
+    private a: Assets,
+    readonly rig: LightRig,
+    env: THREE.Texture,
+  ) {
+    this.markers = def.markers;
+    for (const z of def.zones) {
+      const zn = new Zone(z, rig);
+      zn.light.uniforms.uEnvN.value = env;
+      this.zones.set(z.name, zn);
+      this.scene.add(zn.root, zn.dyn);
+    }
+  }
+
+  static async open(name: string, a: Assets, rig: LightRig, env: THREE.Texture) {
+    const def = await a.json<LevelDef>(`levels/${name}.json`);
+    const l = new Level(def, a, rig, env);
+    const [col, probes] = await Promise.all([a.glb('levels/' + def.collision), a.json<any[]>('levels/' + def.probes)]);
+    let geo: THREE.BufferGeometry | null = null;
+    col.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) geo = m.geometry;
+    });
+    // collision is exported unquantised in world space
+    l.bvh = new MeshBVH(geo!);
+    l.probes.add(probes);
+    return l;
+  }
+
+  load(names: string[], onBytes?: (n: number) => void) {
+    return Promise.all(names.map((n) => this.loadZone(this.zones.get(n)!, onBytes)));
+  }
+
+  /** Material for things that are not part of the bake: people, held items. */
+  litMaterial(name: string, cube: THREE.Vector3[], pending: Promise<unknown>[] = []) {
+    const m = this.a.material(name, pending);
+    const z = this.zones.values().next().value as Zone;
+    patchBaked(m, 'probe', z.light, cube);
+    return m;
+  }
+
+  private loadZone(z: Zone, onBytes?: (n: number) => void): Promise<void> {
+    return (z.loaded ??= (async () => {
+      const pend: Promise<unknown>[] = [];
+      const gltf = await this.a.glb('levels/' + z.def.glb, onBytes);
+      const cache = new Map<string, THREE.MeshStandardMaterial>();
+      const nodes = [...gltf.scene.children];
+      for (const node of nodes) {
+        const kind = (node.userData.kind as string) ?? 'dyn';
+        let prop: Prop | null = null;
+        if (kind === 'dyn') {
+          prop = new Prop(node.name, node, z.def.name);
+          this.props.set(node.name, prop);
+        }
+        node.traverse((o) => {
+          const mesh = o as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          const mn = (mesh.material as THREE.Material).name;
+          const key = kind === 'dyn' ? kind + node.name + mn : kind + mn;
+          let m = cache.get(key);
+          if (!m) {
+            m = this.a.material(mn, pend);
+            patchBaked(m, kind === 'lm' ? 'lm' : kind === 'vc' ? 'vc' : 'probe', z.light, prop?.cube);
+            const d = m.userData.def;
+            if (d.emit) this.emitters.push({ m, g: d.emit, p: d.emitPower ?? 1 });
+            if (d.canvas) this.screens.set(d.canvas, [...(this.screens.get(d.canvas) ?? []), m]);
+            cache.set(key, m);
+          }
+          mesh.material = m;
+          mesh.castShadow = !m.transparent;
+          mesh.receiveShadow = true;
+          if (kind !== 'dyn') {
+            mesh.matrixAutoUpdate = false;
+            mesh.updateMatrix();
+          }
+        });
+        (kind === 'dyn' ? z.dyn : z.root).add(node);
+      }
+      z.def.lm.forEach((f, i) =>
+        pend.push(
+          this.a.texture('levels/' + f, false, false).then((t) => {
+            t.generateMipmaps = false;
+            t.minFilter = THREE.LinearFilter;
+            t.flipY = false;
+            t.needsUpdate = true;
+            z.light.uniforms['uLm' + i].value = t;
+          }),
+        ),
+      );
+      await Promise.all(pend);
+      z.ready = true;
+      this.lastVersion = -1;
+    })());
+  }
+
+  zoneAt(p: THREE.Vector3) {
+    const c = this.zones.get(this.current);
+    if (c?.contains(p)) return this.current;
+    for (const z of this.zones.values()) if (z.contains(p)) return z.def.name;
+    return this.current;
+  }
+
+  update(eye: THREE.Vector3) {
+    const n = this.zoneAt(eye);
+    if (n !== this.current) {
+      this.current = n;
+      const s = new Set([n, ...(this.zones.get(n)?.def.sees ?? [])]);
+      for (const z of this.zones.values()) z.root.visible = z.dyn.visible = z.ready && s.has(z.def.name);
+      for (const k of s) void this.loadZone(this.zones.get(k)!).then(() => this.refreshVisible());
+    }
+    if (this.rig.version !== this.lastVersion) {
+      this.lastVersion = this.rig.version;
+      for (const z of this.zones.values()) z.light.update();
+      for (const e of this.emitters) e.m.emissiveIntensity = this.rig.get(e.g) * e.p;
+      for (const p of this.props.values()) this.relight(p);
+    }
+  }
+
+  private refreshVisible() {
+    const s = new Set([this.current, ...(this.zones.get(this.current)?.def.sees ?? [])]);
+    for (const z of this.zones.values()) z.root.visible = z.dyn.visible = z.ready && s.has(z.def.name);
+  }
+
+  private tmp = new THREE.Vector3();
+  relight(p: Prop) {
+    p.node.getWorldPosition(this.tmp);
+    this.tmp.y += 0.1;
+    this.probes.sample(this.tmp, this.rig, p.cube);
+  }
+
+  prop(n: string): Prop {
+    const p = this.props.get(n);
+    if (!p) throw new Error('No prop ' + n);
+    return p;
+  }
+
+  marker(n: string) {
+    const m = this.markers[n];
+    if (!m) throw new Error('No marker ' + n);
+    return { pos: new THREE.Vector3(...m.p), yaw: m.r, ...m };
+  }
+
+  dispose() {
+    this.scene.removeFromParent();
+    this.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.geometry.dispose();
+      (m.material as THREE.Material).dispose();
+    });
+    for (const z of this.zones.values()) for (const k of ['uLm0', 'uLm1', 'uLm2']) (z.light.uniforms[k].value as THREE.Texture | null)?.dispose();
+  }
+}
