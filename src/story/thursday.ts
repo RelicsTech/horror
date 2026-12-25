@@ -38,6 +38,9 @@ export const thursday: Chapter = {
         s.task('Take it inside');
         await s.say('hn.1.04');
         await s.zone('living');
+        await s.wait(0.35);
+        // home: the tubes take a second to agree with the switch
+        s.go((async () => { const L = P(6.95, 0.6, 1.2); void s.sfx('switch', L, 0.6); for (const [w, t] of [[0.5, 0.07], [0.05, 0.22], [0.8, 0.09], [0.2, 0.16], [1, 0]]) { g.world.lamp('living', w); await s.wait(t); } })());
         s.go(s.until(() => s.near(P(5.6, 3), 1.5)).then(() => s.say('hn.1.05')));
         await s.use('put', 'Kitchen table', 'Put the parcel down', AT.table, { r: 0.5 });
         s.put('parcel', P(3.36, 2.46, 0.79), 25);
@@ -50,7 +53,7 @@ export const thursday: Chapter = {
       id: 'setup', label: 'Thursday, unboxing',
       async run(s) {
         const g = s.g, u = g.engine.post.u;
-        hum(s, { tubes: false }); browse(s, 'thu');
+        hum(s); browse(s, 'thu'); g.world.lamp('living', 1);
         g.ui.hud(true);
         if ((u.uFade.value as number) > 0) s.go(s.fade(0, 0.8));
         await s.wait(0.4);
@@ -112,7 +115,7 @@ export const thursday: Chapter = {
         s.show('laptop', true); hum(s); browse(s, 'thu');
         g.world.setTime('evening'); g.world.lamp('living', 1);
         g.ui.hud(true); if ((g.engine.post.u.uFade.value as number) > 0) s.go(s.fade(0, 0.8));
-        const L = s.prop('laptop').node, SCR = P(3.4, 2.5, 0.92);
+        const L = s.prop('laptop').node, SCR = P(3.4, 2.5, 1.03);
         const steph = await s.hold(g.screens.startCall());
         steph.feel({ smile: 0.4 });
         g.amb.point('vc', 'loop/videocall', L, 0.5);

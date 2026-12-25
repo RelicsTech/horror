@@ -51,17 +51,17 @@ async function boot() {
     };
   };
   d.onFinished = () => void title();
-  // while the menu is up, fetch the rest: the dispatch room first, then every other room of the exchange
-  void (async () => {
-    const files: string[] = [];
-    for (const n of ['dispatch', 'exchange']) { const l = await g.assets.json<LevelDef>(`levels/${n}.json`); files.push('levels/' + l.collision, ...l.zones.flatMap((z) => [z.glb, ...z.lm].map((f) => 'levels/' + f)), ...(l.tex ?? [])); }
-    g.assets.prefetch([...new Set(files)]);
-  })().catch(() => {});
   // Escape releases the pointer before the page hears about it, so losing the lock is what pauses
   g.input.onLockLost = () => g.ui.pause();
   addEventListener('visibilitychange', () => { if (document.hidden) g.ui.pause(); });
   // browsers hold audio back until the first click or key
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => void g.audio.resume(), { once: true });
   await title();
+  // while the menu is up, fetch the rest: the dispatch room first, then every other room of the exchange
+  void (async () => {
+    const files: string[] = [];
+    for (const n of ['dispatch', 'exchange']) { const l = await g.assets.json<LevelDef>(`levels/${n}.json`); files.push('levels/' + l.collision, ...l.zones.flatMap((z) => [z.glb, ...z.lm].map((f) => 'levels/' + f)), ...(l.tex ?? [])); }
+    g.assets.prefetch([...new Set(files)]);
+  })().catch(() => {});
 }
 void boot();

@@ -7,6 +7,10 @@ import * as THREE from 'three';
 export const IRR_MAX = 6;
 export const MAX_SLOTS = 3;
 
+/** How bright a lamp makes its room at weight 1, on top of the bake. Its own glow is not affected. */
+const GAIN: Record<string, number> = { lamp: 2.3, street: 1.3 };
+export const gainOf = (n: string) => GAIN[n] ?? 1;
+
 export interface GroupState {
   weight: number;
   tint: THREE.Color;
@@ -69,7 +73,7 @@ export class ZoneLight {
     const v = this.uniforms.uGroup.value as THREE.Vector3[];
     this.groups.forEach((n, i) => {
       const g = this.rig.group(n);
-      v[i].set(g.tint.r, g.tint.g, g.tint.b).multiplyScalar(g.weight);
+      v[i].set(g.tint.r, g.tint.g, g.tint.b).multiplyScalar(g.weight * gainOf(n));
     });
   }
 }
@@ -113,7 +117,7 @@ export class ProbeField {
       for (const [g, c] of Object.entries(b.q.c)) {
         const s = rig.groups.get(g);
         if (!s || s.weight <= 0) continue;
-        const k = w * s.weight;
+        const k = w * s.weight * gainOf(g);
         for (let f = 0; f < 6; f++) {
           out[f].x += c[f * 3] * k * s.tint.r;
           out[f].y += c[f * 3 + 1] * k * s.tint.g;

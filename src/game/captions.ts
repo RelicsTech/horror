@@ -10,6 +10,9 @@ import * as THREE from 'three';
 export type SoundSource = THREE.Object3D | THREE.Vector3 | null;
 
 interface Cap {
+  /** height of the box in pixels */
+  h: number;
+  w: number;
   el: HTMLElement;
   body: HTMLElement;
   arrow: HTMLElement;
@@ -23,6 +26,9 @@ interface Cap {
 }
 
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+
+/** people and things that speak are labelled just above, not across the face */
+const LIFT = new THREE.Vector3(0, 0.2, 0);
 
 export class Captions {
   readonly root = document.createElement('div');
@@ -81,8 +87,9 @@ export class Captions {
       body.append(s);
       return { t, el: s };
     });
+    el.style.transform = 'translate(-9999px,0)';
     this.root.append(el);
-    const c: Cap = { el, body, arrow: el.querySelector('.arr')!, at, words: ws, born: this.t, until: this.t + life, x: NaN, y: NaN, key };
+    const c: Cap = { h: el.offsetHeight || 60, w: el.offsetWidth || 200, el, body, arrow: el.querySelector('.arr')!, at, words: ws, born: this.t, until: this.t + life, x: NaN, y: NaN, key };
     this.list.push(c);
     return c;
   }
@@ -119,21 +126,22 @@ export class Captions {
       for (const x of c.words) if (age >= x.t) x.el.classList.add('v');
       let x = w / 2, y = h * 0.74, off = 0;
       if (c.at) {
-        const p = c.at instanceof THREE.Vector3 ? this.v.copy(c.at) : c.at.getWorldPosition(this.v);
+        const p = c.at instanceof THREE.Vector3 ? this.v.copy(c.at) : c.at.getWorldPosition(this.v).add(LIFT);
         p.applyMatrix4(cam.matrixWorldInverse);
         const behind = p.z > -0.05;
         const ang = Math.atan2(p.x, -p.z);
         p.applyMatrix4(cam.projectionMatrix);
-        const mx = Math.min(300, w * 0.24), my = 70;
+        const mx = c.w / 2 + 38;
         x = ((p.x + 1) / 2) * w;
-        y = ((1 - p.y) / 2) * h - 34;
-        if (behind || x < mx * 0.8 || x > w - mx * 0.8) {
+        y = ((1 - p.y) / 2) * h - 26; // the box stands on its source instead of covering a face
+        if (behind || p.x < -1.02 || p.x > 1.02) {
           off = ang < 0 ? -1 : 1;
-          x = off < 0 ? mx * 0.8 : w - mx * 0.8;
-          y = h * 0.52 + edgeRow++ * 64;
+          x = off < 0 ? mx : w - mx;
+          y = h * 0.55 + edgeRow++ * 64;
           if (behind) off *= 2;
         }
-        y = THREE.MathUtils.clamp(y, my, h - 120);
+        x = THREE.MathUtils.clamp(x, mx, w - mx);
+        y = THREE.MathUtils.clamp(y, c.h + 14, h - 110);
       }
       const k = isNaN(c.x) ? 1 : 1 - Math.exp(-dt * 11);
       c.x = isNaN(c.x) ? x : c.x + (x - c.x) * k;
@@ -147,9 +155,9 @@ export class Captions {
     for (let i = keep.length - 1; i > 0; i--)
       for (let j = i - 1; j >= 0; j--) {
         const a = keep[i], b = keep[j];
-        if (Math.abs(a.x - b.x) < 260 && Math.abs(a.y - b.y) < 54) b.y = a.y - 56;
+        if (Math.abs(a.x - b.x) < 260 && a.y > b.y - b.h - 4 && b.y > a.y - a.h - 4) b.y = a.y - a.h - 6 > b.h + 14 ? a.y - a.h - 6 : a.y + b.h + 6;
       }
-    for (const c of keep) c.el.style.transform = `translate(-50%,-50%) translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`;
+    for (const c of keep) c.el.style.transform = `translate(-50%,-100%) translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`;
   }
 }
 

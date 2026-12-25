@@ -1,3 +1,4 @@
+import { bathroomMirror } from '../render/mirror';
 import * as THREE from 'three';
 import { Engine } from '../core/engine';
 import { Assets } from '../core/assets';
@@ -50,6 +51,7 @@ export class Game {
   /** story switches */
   glassesLocked = false;
   expBias = 1;
+  private mirror: THREE.Object3D | null = null;
   paused = true;
   playing = false;
   onGlasses: (on: boolean) => void = () => {};
@@ -105,6 +107,7 @@ export class Game {
       if (this.level) { this.actors.clear(); this.level.dispose(); }
       this.level = l;
       this.engine.scene.add(l.scene);
+      if (name === 'exchange') l.scene.add((this.mirror ??= bathroomMirror()));
       this.player.bvh = l.bvh;
       this.use.bvh = l.bvh;
     }
@@ -186,6 +189,8 @@ export class Game {
       this.ui.prompt(this.use.current, this.use.progress);
       this.doors.update(dt);
       this.composure.update(dt);
+      // costs a second look at the room, so only from inside the bathroom or its doorway
+      const q = this.player.pos; if (this.mirror) this.mirror.visible = q.x > 9.6 && q.x < 12.5 && q.z < -7.2 && q.z > -10.6 && q.y > -0.5 && this.settings.quality !== 'low';
       for (const f of this.ticks) f(dt);
       this.actors.update(dt);
       this.amb.update();
@@ -207,12 +212,15 @@ export class Game {
   titleShot() {
     for (const p of this.level.props.values()) { p.node.position.copy(p.home); p.node.quaternion.copy(p.homeQ); p.node.visible = !['parcel', 'heater', 'truck', 'cruiser', 'sledge', 'toner', 'photo', 'flyer', 'bowl', 'laptop'].includes(p.name); }
     this.world.setTime('night');
-    this.world.lamps({ living: 0, hall: 0, bed: 0, bath: 0, sw: 0, pw: 0, den: 0, lamp: 0.55, jack: 1, hub: 1, pilot: 1, street: 1 });
+    this.world.lamps({ living: 0, hall: 0, bed: 0, bath: 0, sw: 0, pw: 0, den: 0, lamp: 1.3, jack: 1, hub: 1, pilot: 1, street: 1 });
     this.world.unsteady('jack', 1, 'bulb');
-    this.expBias = 1.1;
+    this.expBias = 1.3; this.world.exp = -1;
     this.engine.post.u.uFade.value = 0;
-    this.player.place(new THREE.Vector3(4.5, 0, -1.5), -1.02, -0.06);
-    this.player.fixedEye = 1.42; this.player.eye = 1.42; this.player.syncCamera(0);
+    this.player.place(new THREE.Vector3(4.4, 0, -3.2), -1.08, -0.02);
+    this.player.fixedEye = 1.3; this.player.eye = 1.3;
+    // one pool of light on the switchboard; reset() puts the lamp out again
+    const l = this.engine.lamp2;
+    l.visible = true; l.position.set(5.0, 2.7, -3.1); l.target.position.set(7, 0.75, -2.95); l.target.updateMatrixWorld(); l.intensity = 6; l.angle = 0.85; l.penumbra = 1; this.player.syncCamera(0);
     this.audio.setHearing(1, 0.1);
   }
 

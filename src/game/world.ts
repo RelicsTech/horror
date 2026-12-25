@@ -8,8 +8,8 @@ interface Tod {
 }
 const T: Record<string, Tod> = {
   dusk:    { day: 0.42, tint: '#8ea6d8', top: '#141c30', low: '#5a6078', glow: '#6a3a24', stars: 0.1, snow: 0.35, snowCol: '#8c97b0', wind: 0.35, street: 0.7, town: 1, fog: '#39415a', fogD: 0.012, inside: 1.15, outside: 1.25, warm: 0.5 },
-  evening: { day: 0.10, tint: '#6f8cd0', top: '#04060c', low: '#10141f', glow: '#1c120b', stars: 0.5, snow: 0.25, snowCol: '#5c6474', wind: 0.3, street: 1, town: 1, fog: '#0b0e16', fogD: 0.016, inside: 1.0, outside: 1.5, warm: 0.7 },
-  night:   { day: 0.07, tint: '#6f8cd0', top: '#030509', low: '#0a0d15', glow: '#120c08', stars: 0.8, snow: 0.2, snowCol: '#4c5464', wind: 0.3, street: 1, town: 0.4, fog: '#070910', fogD: 0.018, inside: 1.25, outside: 1.7, warm: 0.3 },
+  evening: { day: 0.14, tint: '#6f8cd0', top: '#04060c', low: '#10141f', glow: '#1c120b', stars: 0.5, snow: 0.25, snowCol: '#5c6474', wind: 0.3, street: 1, town: 1, fog: '#0b0e16', fogD: 0.016, inside: 1.0, outside: 1.5, warm: 0.7 },
+  night:   { day: 0.12, tint: '#6f8cd0', top: '#030509', low: '#0a0d15', glow: '#120c08', stars: 0.8, snow: 0.2, snowCol: '#4c5464', wind: 0.3, street: 1, town: 0.4, fog: '#070910', fogD: 0.018, inside: 1.25, outside: 2.0, warm: 0.3 },
   morning: { day: 1.0, tint: '#dfe6f4', top: '#8a96a8', low: '#c3c8cf', glow: '#2a241c', stars: 0, snow: 0.1, snowCol: '#ffffff', wind: 0.2, street: 0, town: 0, fog: '#b4bac4', fogD: 0.011, inside: 1.0, outside: 0.62, warm: 0 },
   storm:   { day: 0.62, tint: '#b7c2d4', top: '#5a6472', low: '#8b939e', glow: '#000000', stars: 0, snow: 1, snowCol: '#dfe4ea', wind: 2.6, street: 0, town: 0, fog: '#8d949e', fogD: 0.032, inside: 1.15, outside: 0.75, warm: 0 },
   icenight:{ day: 0.06, tint: '#7f96cc', top: '#030406', low: '#07090d', glow: '#000000', stars: 0, snow: 0.9, snowCol: '#3a4150', wind: 2.4, street: 0, town: 0, fog: '#05070a', fogD: 0.035, inside: 1.5, outside: 2.0, warm: 0 },
@@ -19,7 +19,7 @@ const T: Record<string, Tod> = {
 
 export class World {
   tod = 'dusk';
-  private exp = 1;
+  exp = 1;
   private flicker = new Map<string, { base: number; tint?: string; kind: string; t: number; next: number; cur: number }>();
   /** desired power state of each lamp group, before a blackout is applied */
   constructor(private g: Game) {}

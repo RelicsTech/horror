@@ -12,7 +12,8 @@ p.on('pageerror', (e) => console.log('[pageerror]', e.stack?.slice(0, 600)));
 await p.goto(process.env.URL ?? 'http://127.0.0.1:5173/');
 await p.waitForSelector('.title', { timeout: 60000 });
 const src = Object.fromEntries(['prologue', 'thursday', 'friday', 'saturday', 'sunday', 'after'].map((c) => [c, [...fs.readFileSync(new URL(`../../src/story/${c}.ts`, import.meta.url), 'utf8').matchAll(/^\s+id: '([\w-]+)'(?:, label|,$)/gm)].map((m) => m[1]).filter((x) => x !== c)]));
+if (process.env.SHOTS) { fs.mkdirSync(process.env.SHOTS, { recursive: true }); await p.setViewportSize({ width: 800, height: 450 }); let n = 0; await p.exposeFunction('snap', (name) => p.screenshot({ path: `${process.env.SHOTS}/${String(n++).padStart(3, '0')}_${name}.jpg`, type: 'jpeg', quality: 80 })); }
 await p.addScriptTag({ path: new URL('./bot.js', import.meta.url).pathname });
 await p.evaluate(async ({ src }) => { BOT.names = src; const P = Object.getPrototypeOf; const b = G.player; window.__T = { Ray: b.cam.constructor && G.use.ray.constructor, Box3: b.box.constructor, Line3: b.seg.constructor }; }, { src });
-await p.evaluate((o) => BOT.start(o), { chapter, save: chapter.includes(':') ? JSON.parse(fs.readFileSync(`.cache/saves/${pick}/${chapter.replace(':', '_')}.json`, 'utf8')) : undefined, pick: +pick, ms: +secs * 1000, until: process.env.UNTIL, sab: process.env.LOSE });
+await p.evaluate((o) => BOT.start(o), { chapter, save: chapter.includes(':') ? JSON.parse(fs.readFileSync(`.cache/saves/${pick}/${chapter.replace(':', '_')}.json`, 'utf8')) : undefined, pick: +pick, ms: +secs * 1000, until: process.env.UNTIL, sab: process.env.LOSE, shots: !!process.env.SHOTS });
 await b.close();
