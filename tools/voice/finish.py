@@ -4,6 +4,7 @@ import sys, os, re, json, glob, subprocess, io, difflib
 import numpy as np, soundfile as sf, librosa
 from scipy import signal
 from faster_whisper import WhisperModel
+from scipy.ndimage import maximum_filter1d, minimum_filter1d, uniform_filter1d
 W, MD = sys.argv[1:3]; ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); OUT = ROOT + '/public/audio/voice'; os.makedirs(OUT, exist_ok=True); SR = 48000
 J = ROOT + '/public/audio/voice.json'; meta = json.load(open(J)) if os.path.exists(J) else {}; ST = W + '/finish.json'; seen = json.load(open(ST)) if os.path.exists(ST) else {}
 L = {x[0].strip(): x[1].strip() for x in (l.split('|') for l in open(ROOT + '/content/script.txt') if '|' in l and not l.startswith('#'))}
@@ -34,6 +35,9 @@ for f in sorted(glob.glob(W + '/raw/*.wav')):
         t2 = np.append(t, D); q = signal.sosfilt(signal.butter(2, [380, 3000], 'bp', fs=SR, output='sos'), x) * 1.3; m = np.ones(len(x))
         for i, j in DROP[id]: m[int(max(0, t2[i] - .04) * SR):int((t2[min(j, len(ws))] - .03) * SR)] = .035
         m = np.convolve(m, np.ones(960) / 960, 'same'); h = signal.sosfilt(signal.butter(2, [300, 2600], 'bp', fs=SR, output='sos'), np.random.default_rng(1).standard_normal(len(x))) * .02; x = q * m + h * (1.4 - m)
+    # peaks stay 2.5 dB under full scale: low-rate MP3 adds up to 2 dB of its own
+    hot = maximum_filter1d(np.abs(x), 480); g = np.minimum(1, .75 / np.maximum(hot, 1e-6)); x = x * minimum_filter1d(uniform_filter1d(g, 480), 3)
+    x = np.clip(x, -.79, .79)
     b = io.BytesIO(); sf.write(b, x.astype(np.float32), SR, format='WAV', subtype='FLOAT'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '72k', f'{OUT}/{id}.mp3'], input=b.getvalue(), check=True)
     en = rms_env(signal.sosfilt(signal.butter(2, [150, 4000], 'bp', fs=SR, output='sos'), x), SR // 30); en = np.clip((en / (np.percentile(en, 95) + 1e-6)) ** .7 * 9, 0, 9).round().astype(int)
     meta[id] = dict(d=round(D, 2), env=''.join(map(str, en)), w=[int(v * 100) for v in t]); seen[id] = [os.path.getmtime(f), L[id]]; save(); print(id, round(D, 2), 'matched', len(known), '/', len(ws), flush=True)
