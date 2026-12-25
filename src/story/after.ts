@@ -78,7 +78,7 @@ export const after: Chapter = {
         g.world.lamp('den', 0.5, '#ffe9c8');
         g.names.da = 'Dale';
         g.has = { glasses: true, torch: false }; g.setGlasses(true, true); g.glassesLocked = true; g.flags.quietCaps = false; g.flags.truth = true;
-        s.put('photo', P(3.75, 2.55, 0.792), -10); s.show('truck', true);
+        s.put('photo', P(3.1, 2.45, 0.792), -12); s.show('truck', true);
         const dale = await s.actor('dale');
         dale.place(P(3.4, 3.38, 0.02), 0); dale.root.rotation.y = 0; dale.setPose('table', 0); dale.feel({ worry: 0.5 }); dale.look = g.player.cam;
         g.player.place(P(3.4, 1.62), Math.PI);
@@ -95,7 +95,7 @@ export const after: Chapter = {
         await s.say('h.5.01', { gap: 1.2 });
         dale.feel({ sad: 0.4, worry: 0.6 });
         await s.say(g.flags.accused ? 'da.5.02r' : 'da.5.02n', { ...a, gap: 1.6 });
-        dale.look = P(3.75, 2.55, 0.8);
+        dale.look = P(3.1, 2.45, 0.8);
         await s.say('da.5.03', { ...a, gap: 0.8 });
         await s.say('h.5.02', { gap: 0.6 });
         s.task('Read it to him');

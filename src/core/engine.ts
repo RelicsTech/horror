@@ -39,7 +39,7 @@ export class Engine {
     r.setPixelRatio(1);
     this.env = makeRoomEnv(r);
     this.post = new Post(r);
-    this.torch = new THREE.SpotLight('#fff1da', 0, 26, 0.46, 0.75, 1.7);
+    this.torch = new THREE.SpotLight('#fff1da', 0, 26, 0.5, 1, 1.55);
     this.torch.castShadow = true;
     this.torch.shadow.mapSize.set(1024, 1024);
     this.torch.shadow.camera.near = 0.15;
@@ -119,7 +119,7 @@ export class Engine {
     const e = c.matrixWorld.elements;
     this.torch.position.set(e[12] + e[0] * 0.17 - e[4] * 0.2, e[13] + e[1] * 0.17 - e[5] * 0.2, e[14] + e[2] * 0.17 - e[6] * 0.2);
     this.torchTarget.position.copy(this.torch.position).addScaledVector(this.torchDir, 5);
-    this.torch.intensity = this.torchOn ? 34 * this.torchPower : 0;
+    this.torch.intensity = this.torchOn ? 21 * this.torchPower : 0;
     this.torch.shadow.autoUpdate = this.torchOn;
     r.info.reset();
     r.setRenderTarget(this.post.rt);

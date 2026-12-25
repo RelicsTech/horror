@@ -17,7 +17,7 @@ export const saturday: Chapter = {
     g.has = { glasses: true, torch: false }; g.setGlasses(true, true); g.glassesLocked = false;
     Object.assign(g.names, { lo: 'SPEAKER 2', da: 'Dale', ib: 'Marcus' });
     g.flags = { ...g.flags, sync: 60 };
-    s.put('photo', P(3.72, 2.62, 0.792), 18);
+    s.put('photo', P(3.1, 2.45, 0.792), -12);
     g.player.place(P(3.6, 1.2), 30 * D);
   },
   beats: [

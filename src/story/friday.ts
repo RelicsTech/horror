@@ -204,7 +204,7 @@ export const friday: Chapter = {
         hum(s, { heater: true, tubes: false }); g.ui.hud(true); g.setGlasses(true, true); g.glassesLocked = true;
         g.engine.post.u.uFade.value = 1; void g.amb.score('read', 0.35, 4);
         pool(s, P(5.6, 4.3, 2.1), P(3.3, 2.3, 0.75), 9, 0.62);
-        s.show('bowl', true); s.put('photo', P(3.72, 2.32, 0.792), 18); s.put('tablet', P(2.78, 2.7, 0.789), 20);
+        s.show('bowl', true); s.put('photo', P(3.12, 2.36, 0.792), -12); s.put('tablet', P(2.78, 2.7, 0.789), 20);
         g.player.place(P(3.4, 1.5), 0);
         s.go(s.fade(0, 0.9));
         await s.sit(AT.seat, 0, { range: 2.3, s: 0.05 });
