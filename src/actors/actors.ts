@@ -15,6 +15,7 @@ const STAND: Pose = POSES.stand;
  * Breathing, weight shift, gaze, blinking and speech are layered on top every frame.
  */
 export class Actor {
+  solid = true;
   readonly root = new THREE.Group();
   readonly cube = Array.from({ length: 6 }, () => new THREE.Vector3());
   readonly bones: Record<string, THREE.Bone> = {};
@@ -131,9 +132,14 @@ export class Actor {
       this.set('shoulder01_' + s, I);
       this.aim('upperarm01_' + s, 'lowerarm01_' + s, m(arm.u), (arm.roll ?? 0) * f);
       this.set('upperarm02_' + s, I);
-      this.aim('lowerarm01_' + s, 'wrist_' + s, m(arm.f), (arm.twist ?? 0) * 0.5 * f);
-      this.set('lowerarm02_' + s, I);
-      this.aim('wrist_' + s, 'finger3-1_' + s, m(arm.h ?? arm.f), (arm.twist ?? 0) * 0.5 * f);
+      // the palm decides how far the forearm rolls; the wrist only makes up the rest
+      const hand = m(arm.h ?? arm.f), palm = m(arm.palm ?? (arm.f[2] > 0.6 ? [-0.15, -1, 0] : [-1, 0, -0.25]));
+      this.aim('lowerarm01_' + s, 'wrist_' + s, m(arm.f)); this.set('lowerarm02_' + s, I); this.aim('wrist_' + s, 'finger3-1_' + s, hand);
+      const roll = clamp(this.palmOff(s, hand, palm), -2.2, 2.2);
+      this.aim('lowerarm01_' + s, 'wrist_' + s, m(arm.f), roll * 0.4);
+      this.set('lowerarm02_' + s, new THREE.Quaternion().setFromAxisAngle(this.a.copy(this.rest['wrist_' + s]).sub(this.rest['lowerarm01_' + s]).normalize(), roll * 0.35));
+      this.aim('wrist_' + s, 'finger3-1_' + s, hand);
+      this.aim('wrist_' + s, 'finger3-1_' + s, hand, clamp(this.palmOff(s, hand, palm), -0.9, 0.9));
       this.curl(s, arm.curl ?? 0.35, arm.thumb ?? 0.2);
       const leg: Leg = (s === 'L' ? p.legL : p.legR) ?? p.leg ?? STAND.leg!;
       this.aim('upperleg01_' + s, 'lowerleg01_' + s, m(leg.t));
@@ -147,14 +153,30 @@ export class Actor {
       this.set('eye_' + s, I);
     }
   }
+  /** Signed angle about the hand's own axis between where the palm faces and where it should. */
+  private palmOff(s: string, hand: V3, palm: V3) {
+    const r = this.rest, d = new THREE.Vector3(...hand).normalize(), across = new THREE.Vector3().copy(r['finger2-1_' + s]).sub(r['finger5-1_' + s]);
+    const n = new THREE.Vector3().copy(r['finger3-1_' + s]).sub(r['wrist_' + s]).cross(across).normalize();
+    if (n.y > 0) n.negate(); // at rest the palms face the floor
+    n.applyQuaternion(this.wq['wrist_' + s]).projectOnPlane(d);
+    const w = new THREE.Vector3(...palm).projectOnPlane(d);
+    return Math.atan2(n.clone().cross(w).dot(d), n.dot(w));
+  }
+  private together(s: string, i: number) {
+    const d = (k: number) => new THREE.Vector3().copy(this.rest[`finger${k}-2_${s}`]).sub(this.rest[`finger${k}-1_${s}`]).normalize();
+    return new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(d(i), d(3)), i === 1 ? 0.38 : 0.8);
+  }
   private curl(s: string, c: number, th: number) {
     const w = this.rest['wrist_' + s], across = this.a.copy(this.rest['finger2-1_' + s]).sub(this.rest['finger5-1_' + s]).normalize().clone();
     const f = s === 'L' ? 1 : -1;
     for (let i = 1; i <= 5; i++) {
       const ax = i === 1 ? new THREE.Vector3().copy(this.rest['finger3-1_' + s]).sub(w).normalize() : across;
       for (let j = 1; j <= 3; j++) {
-        const k = i === 1 ? th * (j === 1 ? 0.5 : 0.8) * f : c * (j === 1 ? 0.8 : 1.1) * (1 + (i - 3) * 0.08) * f;
-        this.set(`finger${i}-${j}_${s}`, new THREE.Quaternion().setFromAxisAngle(ax, k));
+        const k = i === 1 ? th * (j === 1 ? 0.5 : 0.8) * f : -c * (j === 1 ? 0.8 : 1.1) * (1 + (i - 3) * 0.08) * f;
+        const q = new THREE.Quaternion().setFromAxisAngle(ax, k);
+        // the base mesh was sculpted with its fingers spread; at rest they lie together
+        if (j === 1) q.multiply(this.together(s, i));
+        this.set(`finger${i}-${j}_${s}`, q);
       }
     }
   }
@@ -326,8 +348,14 @@ export class Actors {
     const relight = (this.lit += dt) > 0.1;
     if (relight) this.lit = 0;
     for (const a of this.all.values()) {
+      const id = 'actor_' + a.name, block = this.g.player.blockers;
+      // nobody can be walked through; the sleeping, the seated and the hunting are handled by the scene
+      let b = block.get(id);
+      if (!b) block.set(id, (b = { min: new THREE.Vector3(), max: new THREE.Vector3(), on: false }));
+      b.on = a.root.visible && a.solid;
       if (!a.root.visible) continue;
       a.update(dt);
+      b.min.set(a.pos.x - 0.13, a.pos.y, a.pos.z - 0.13); b.max.set(a.pos.x + 0.13, a.pos.y + 1.7, a.pos.z + 0.13);
       if (relight) this.g.level.probes.sample(this.v.copy(a.pos).addScaledVector(UP, 1.2), this.g.rig, a.cube);
     }
   }

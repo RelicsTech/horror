@@ -29,7 +29,7 @@ async function sayBack(s: Stage, right: string, wrong: string[], note: string) {
 }
 
 export const prologue: Chapter = {
-  id: 'prologue', title: 'Console 3', sub: 'November 12, 2024. 1:34 a.m.', zones: ['room'],
+  id: 'prologue', title: 'Console 3', sub: 'November 12, 2024. 1:34 a.m.',
   setup(s) {
     dress(s, [], { tod: 'night', lamps: { dceil: 1, dtask: 1, dmon: 1 }, hearing: 1 });
     s.g.has = { glasses: false, torch: false };

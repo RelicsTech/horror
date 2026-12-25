@@ -16,8 +16,16 @@ from resemblyzer import VoiceEncoder, preprocess_wav
 tts = VoxCPM.from_pretrained(MD + '/VoxCPM2', load_denoiser=False, optimize=False, device='cpu'); SR = tts.tts_model.sample_rate
 asr = WhisperModel(MD + '/faster-whisper-small.en', device='cpu', compute_type='int8', cpu_threads=4); enc = VoiceEncoder('cpu', verbose=False)
 NUM = {'110': 'one ten', '911': 'nine one one', '9-1-1': 'nine one one', '441': 'four four one', '412': 'four twelve', '4-12': 'four twelve', '1.34': 'one thirty four', '1:34': 'one thirty four', '46': 'forty six', '42': 'forty two', '40': 'forty', '41': 'forty one', '19': 'nineteen', '14': 'fourteen', '9': 'nine', '11': 'eleven', '31': 'thirty one', '2': 'two', '6': 'six', '10': 'ten', '16': 'sixteen', '5': 'five', '7:04': 'seven oh four', '7.04': 'seven oh four', '704': 'seven oh four', '12': 'twelve'}
+ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); TENS = '_ _ twenty thirty forty fifty sixty seventy eighty ninety'.split()
+def two(n): return ONES[n] if n < 20 else TENS[n // 10] + (' ' + ONES[n % 10] if n % 10 else '')
+def spoken(d):
+    """the way people say addresses, units and times: 412 -> four twelve, 1414 -> fourteen fourteen, 7:04 -> seven oh four"""
+    if d in NUM: return NUM[d]
+    d = re.sub(r'\D', '', d); p = [d] if len(d) < 3 else [d[:-2], d[-2:]]
+    if len(d) > 4: return ' '.join(ONES[int(c)] for c in d)
+    return ' '.join(two(int(x)) if x[0] != '0' or len(x) < 2 else 'oh ' + ONES[int(x[1])] for x in p)
 def norm(s):
-    s = s.lower().replace('$', ''); s = re.sub(r'[\d][\d:.\-]*\d|\d', lambda m: ' ' + NUM.get(m[0], m[0]) + ' ', s); s = re.sub(r"[^a-z' ]", ' ', s).replace("'", ''); return s.replace('okay', 'ok').split()
+    s = s.lower().replace('$', ''); s = re.sub(r'[\d][\d:.\-]*\d|\d', lambda m: ' ' + spoken(m[0]) + ' ', s); s = re.sub(r"[^a-z' ]", ' ', s).replace("'", ''); return s.replace('okay', 'ok').split()
 def wer(a, b):
     a, b = norm(a), norm(b); d = np.arange(len(b) + 1)
     for i, x in enumerate(a):

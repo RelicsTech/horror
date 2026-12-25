@@ -83,8 +83,15 @@ export class Assets {
     }
     const out = new Uint8Array(n);
     let o = 0;
-    for (const p of parts) out.set(p, o), (o += p.length);
+    for (const p of parts) { out.set(p, o); o += p.length; }
     return out.buffer;
+  }
+
+  /** Quietly warm the browser cache with what the next chapter needs. */
+  prefetch(paths: string[]) {
+    const q = [...paths];
+    const next = (): Promise<void> => { const p = q.shift(); return p ? fetch(url(p), { priority: 'low' } as RequestInit).then((r) => r.arrayBuffer()).then(next, next) : Promise.resolve(); };
+    for (let i = 0; i < 2; i++) void next();
   }
 
   async glb(p: string, onBytes?: (n: number) => void) {

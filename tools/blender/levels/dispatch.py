@@ -64,7 +64,7 @@ def build():
     console(0, True); console(2.32, False); desk_chair((2.32, -.02, 0), -16); desk_chair((-1.9, -1.9, 0), 130)
     # wall: county map, clocks for two zones, status board
     quad('mp', 1.5, 1.15, (-.9, 1.893, 1.72), 'pr_map', kind='lm'); [box('mf', (1.58, .03, .035), (-.9, 1.885, 1.72 + s * .59), 'oak', bevel=.004) for s in (-1, 1)]; [box('mf', (.035, .03, 1.2), (-.9 + s * .77, 1.885, 1.72), 'oak', bevel=.004) for s in (-1, 1)]
-    model('wall_clock', (1.15, 1.89, 2.05), 0, 1.1, pivot='back'); box('wb', (1.3, .02, .8), (2.7, 1.885, 1.7), 'white_paint', bevel=.003)
+    model('wall_clock', (1.15, 1.865, 2.05), 180, 1.1, pivot='centre'); box('wb', (1.3, .02, .8), (2.7, 1.885, 1.7), 'white_paint', bevel=.003)
     for i in range(6): box('mk', (r.uniform(.3, .9), .002, .012), (2.45 + r.uniform(-.05, .1), 1.873, 1.98 - i * .1), r.choice(('wire_blue', 'plastic_black', 'red_paint')), bevel=0)
     quad('ps', .42, .58, (3.75, 1.893, 1.62), 'pr_poster')
     # desk clutter

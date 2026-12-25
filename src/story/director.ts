@@ -42,8 +42,8 @@ export class Director {
       const bar = g.ui.loading(save ? 'Finding your place' : ch.title);
       g.paused = true; g.engine.post.u.uFade.value = 1; g.engine.post.u.uFadeCol.value.set('#000');
       try {
-        if (save) await g.restore(save, zonesFor(save.world.level, ch), (f) => bar.set(f * 0.9));
-        else await g.setLevel(LEVEL[ch.id] ?? 'exchange', ch.zones, (f) => bar.set(f * 0.9));
+        if (save) await g.restore(save, null, (f) => bar.set(f * 0.9));
+        else await g.setLevel(LEVEL[ch.id] ?? 'exchange', null, (f) => bar.set(f * 0.9));
         if (me !== this.run) return;
         g.audio.preload(ch.id);
         bar.set(1);
@@ -73,7 +73,7 @@ export class Director {
           catch (e) {
             if (!(e instanceof Cut)) { console.error(e); g.ui.fatal('Something in this scene went wrong. Your last checkpoint is safe.'); return; }
             if (e.why === 'quit' || me !== this.run) return;
-            await this.again(zonesFor(this.last!.world.level, ch));
+            await this.again();
           }
         }
         this.tidy();
@@ -89,7 +89,7 @@ export class Director {
   private tidy() { const g = this.g; g.use.clear((u) => g.doors.all.has(u.id)); g.ui.task(null); g.ui.clearChoice(); }
 
   /** "No. That's not how it went." */
-  private async again(zones: string[]) {
+  private async again() {
     const g = this.g, s = (this.stage = new Stage(g));
     this.tidy(); g.release(); g.caps.clear(); g.subs.hide(); g.audio.stopAll(0.3); g.amb.reset(); g.ui.hud(false);
     g.player.canMove = g.player.canLook = false;
@@ -98,11 +98,10 @@ export class Director {
       await s.say(g.flags.failLine ?? 'hn.f.03', { gap: 0.7 });
       const keep = { failed: true };
       g.actors.hide();
-      await g.restore(this.last!, zones);
+      await g.restore(this.last!, null);
       Object.assign(g.flags, keep);
       g.engine.post.u.uFade.value = 1;
     } catch (e) { if (!(e instanceof Cut)) throw e; }
   }
 }
-const zonesFor = (level: string, ch: Chapter) => (level === 'dispatch' ? ['room'] : ch.zones.includes('room') ? ['living'] : ch.zones);
-function keepBasics(g: Game) { g.flags.quietCaps = false; g.amb.stopPoints(); g.engine.post.u.uFadeCol.value.set('#000'); }
+function keepBasics(g: Game) { g.flags.quietCaps = false; g.amb.stopPoints(); void g.amb.score(null, 0, 3); g.engine.post.u.uFadeCol.value.set('#000'); }

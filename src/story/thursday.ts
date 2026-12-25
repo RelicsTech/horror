@@ -8,7 +8,7 @@ const HIDDEN = hide('glasses', 'bowl', 'photo', 'flyer', 'phone', 'toner', 'sled
 const tab = (s: Stage, title: string, body: string, foot = '', pr = -1) => s.g.screens.show('scr_tablet', Screens.sidenote(title, body, foot, pr), 512, 340, 1);
 
 export const thursday: Chapter = {
-  id: 'thursday', title: 'Thursday', sub: 'January 15, 2026. Fourteen months later.', zones: ['ext', 'living'],
+  id: 'thursday', title: 'Thursday', sub: 'January 15, 2026. Fourteen months later.',
   setup(s) {
     dress(s, HIDDEN, { tod: 'dusk', lamps: { living: 0, lamp: 1, hall: 0 } });
     s.g.has = { glasses: false, torch: false }; s.g.setGlasses(false, true); s.g.glassesLocked = false;
@@ -25,6 +25,7 @@ export const thursday: Chapter = {
         s.show('parcel', true); hum(s);
         g.doors.lock('door_back', 'Iced shut since New Year.');
         g.ui.hud(true);
+        void g.amb.score('dusk', 0.4, 2);
         s.go(s.fade(0, 3));
         await s.wait(1);
         s.task('Go home', 'W A S D to walk, mouse to look');
@@ -236,7 +237,7 @@ export const thursday: Chapter = {
         g.amb.point('water', 'loop/water', AT.sink, 0.45); s.tag('water running', AT.sink, 3);
         await s.move(P(1.0, 2.72), 90, -0.42, 0.8); 
         await s.wait(4.2);
-        g.amb.stopPoint('water', 0.25); s.tag('tap squeaks', AT.sink, 1.3); void s.sfx('tap', AT.sink, 0.4);
+        g.amb.stopPoint('water', 0.25); s.tag('tap squeaks', AT.sink, 1.3); void s.sfx('valve', AT.sink, 0.3);
         await s.wait(2.4);
         await s.say('lo.1.01', { ...lo, gap: 1.6 });
         s.free();
@@ -249,7 +250,7 @@ export const thursday: Chapter = {
         await s.move(P(10.6, 9.55), 0, -0.3, 0.7);
         void s.sfx('brush', AT.bathTap, 0.4); s.tag('brushing', AT.bathTap, 2.4);
         await s.wait(3.2);
-        void s.sfx('tap', AT.bathTap, 0.5);
+        void s.sfx('valve', AT.bathTap, 0.3);
         await s.say('lo.1.02', { at: P(9.5, 9.6, 1.4), muffle: 0.75, gain: 1.0, gap: 1.8 });
         g.amb.stopPoint('drip');
         s.free();
@@ -290,6 +291,7 @@ export const thursday: Chapter = {
         s.task('Look at the tablet');
         await s.use('tab', 'Sidenote tablet', 'Read the history', s.prop('tablet').node, { r: 0.24 });
         s.task(null);
+        void g.amb.score('read', 0.35, 10);
         await s.hold(g.ui.log(log('1209', '1213'), { count: 211, first: 'Dec 9', sync: 9, syncText: '9% of history synced. The base station is slow over old wiring. Back later with more.', need: true }));
         g.flags.sync = 9;
         await s.wait(1.2);

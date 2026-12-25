@@ -3,7 +3,7 @@ import { P, SayOpts } from './stage';
 import { transcript } from './docs';
 
 export const after: Chapter = {
-  id: 'after', title: 'After', sub: 'January 18, 9:52 p.m. Merrill County 9-1-1', zones: ['room'],
+  id: 'after', title: 'After', sub: 'January 18, 9:52 p.m. Merrill County 9-1-1',
   setup(s) {
     dress(s, [], { tod: 'night', lamps: { dceil: 0.9, dtask: 1, dmon: 1 }, hearing: 1 });
     s.g.has = { glasses: false, torch: false }; s.g.setGlasses(false, true);
@@ -71,7 +71,7 @@ export const after: Chapter = {
       async run(s) {
         const g = s.g;
         await s.fade(1, 0);
-        await s.hold(g.setLevel('exchange', ['living']));
+        await s.hold(g.setLevel('exchange', null));
         g.names.h = 'Holly';
         const none = hide('glasses', 'bowl', 'flyer', 'parcel', 'laptop', 'toner', 'cruiser', 'purse', 'plate3', 'heater', 'sledge', 'switchboard', 'switchwall', 'phone', 'tap', 'headset', 'buttset');
         dress(s, none, { tod: 'spring', lamps: {}, hearing: 0 });

@@ -24,7 +24,7 @@ export class Ambience {
   private musicId = '';
   constructor(private g: Game) {}
 
-  update(_dt: number) {
+  update() {
     const z = this.g.level.current;
     const key = z + this.storm;
     if (key === this.last) return;

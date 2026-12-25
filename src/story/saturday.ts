@@ -10,7 +10,7 @@ const FRONT = { at: P(9.1, 13.4, 1.7), muffle: 0.35, gain: 0.8, fx: 'pa' as cons
 const BACK = { at: P(5.0, 8.1, 2.5), muffle: 0.35, gain: 0.8, fx: 'pa' as const };
 
 export const saturday: Chapter = {
-  id: 'saturday', title: 'Saturday', sub: 'January 17. Ice storm warning.', zones: ['living', 'ext'],
+  id: 'saturday', title: 'Saturday', sub: 'January 17. Ice storm warning.',
   setup(s) {
     const g = s.g;
     dress(s, HIDDEN, { tod: 'storm', lamps: { living: 1, hall: 1 } });

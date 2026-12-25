@@ -5,7 +5,7 @@ from sounds import *
 import re, librosa
 NOTE = {n: i for i, n in enumerate(['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'])}; FL = {'Bb': 'A#', 'Eb': 'D#', 'Ab': 'G#', 'E#': 'F'}
 def midi(s): m = re.match(r'([A-G][#b]?)(-?\d)', s); n = FL.get(m[1], m[1]); return NOTE[n] + 12 * (int(m[2]) + 1)
-KIT = dict(piano=r'^\d+ - ([A-G]#?\d)\.aif$', cello=r'^Cello Section - vibrato sustain', organ=r'^Organ - quiet', violin=r'^violin arco non vib ([A-G]#?\d)')
+KIT = dict(piano=r'^\d+ - ([A-G]#?\d)\.aif$|^Piano\.(mf|pp)\.', cello=r'^Cello Section - vibrato sustain', organ=r'^Organ - quiet', violin=r'^violin arco non vib ([A-G]#?\d)')
 bank = {}
 def build(inst):
     B = {}

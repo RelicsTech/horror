@@ -98,7 +98,8 @@ export class Game {
     saveSettings(s);
   }
 
-  async setLevel(name: string, first: string[], onProgress?: (f: number) => void) {
+  /** Open a level. Play needs every zone in place, because doors and props belong to zones; the title needs one. */
+  async setLevel(name: string, first: string[] | null, onProgress?: (f: number) => void) {
     if (this.level?.def.name !== name) {
       const l = await Level.open(name, this.assets, this.rig, this.engine.env);
       if (this.level) { this.actors.clear(); this.level.dispose(); }
@@ -107,8 +108,7 @@ export class Game {
       this.player.bvh = l.bvh;
       this.use.bvh = l.bvh;
     }
-    let done = 0;
-    await Promise.all(first.map((z) => this.level.load([z]).then(() => onProgress?.(++done / first.length))));
+    await this.level.load(first ?? [...this.level.zones.keys()], onProgress);
     this.use.clear();
     this.doors.attach();
     this.screens.bind(this.level);
@@ -188,7 +188,7 @@ export class Game {
       this.composure.update(dt);
       for (const f of this.ticks) f(dt);
       this.actors.update(dt);
-      this.amb.update(dt);
+      this.amb.update();
       this.caps.update(dt, this.engine.camera, innerWidth, innerHeight);
       this.feelUpdate(dt);
     }
@@ -234,7 +234,7 @@ export class Game {
     };
   }
 
-  async restore(s: SaveData, zones: string[], onProgress?: (f: number) => void) {
+  async restore(s: SaveData, zones: string[] | null, onProgress?: (f: number) => void) {
     const w = s.world;
     await this.setLevel(w.level, zones, onProgress);
     this.flags = structuredClone(s.flags);

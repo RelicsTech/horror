@@ -129,7 +129,7 @@ export class Stage {
     await this.wait(dur + (o.gap ?? 0.35));
     g.audio.duckAmbience(false);
   }
-  async lines(...a: (string | [string, SayOpts])[]) { for (const x of a) typeof x === 'string' ? await this.say(x) : await this.say(x[0], x[1]); }
+  async lines(...a: (string | [string, SayOpts])[]) { for (const x of a) await (typeof x === 'string' ? this.say(x) : this.say(x[0], x[1])); }
   think(t: string, dur?: number) { this.g.think(t, dur); }
   task(t: string | null, sub = '') { this.g.ui.task(t, sub); }
   choose(...o: string[]) { return this.hold(this.g.ui.choose(o)); }

@@ -100,7 +100,8 @@ export class Player {
     const acc = 1 - Math.exp(-dt * (ix || iz ? 9 : 12));
     this.vel.x += (wx - this.vel.x) * acc;
     this.vel.z += (wz - this.vel.z) * acc;
-    this.vel.y -= 14 * dt;
+    // while a scene is carrying her, gravity must not keep adding up
+    this.vel.y = this.canMove ? Math.max(-9, this.vel.y - 14 * dt) : 0;
 
     if (this.canMove && this.bvh) {
       const steps = Math.ceil((dt * 3) / 0.05) || 1;
@@ -138,7 +139,9 @@ export class Player {
       intersectsTriangle: (t) => {
         const d = t.closestPointToSegment(this.seg, this.a, this.b);
         if (d < RADIUS && d > 1e-7) {
-          const push = this.b.sub(this.a).multiplyScalar((RADIUS - d) / d);
+          const push = this.b.sub(this.a).multiplyScalar((RADIUS - d) / d), up = push.y / (RADIUS - d);
+          // ground only ever lifts: slopes cost no speed and nobody slides down a stair standing still
+          if (up > 0.6) push.set(0, push.y / (up * up), 0);
           this.seg.start.add(push);
           this.seg.end.add(push);
         }

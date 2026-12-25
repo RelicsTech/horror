@@ -322,7 +322,7 @@ export class Ui {
         <h4>Holly Kucera</h4><p>who picked up</p><h4>Denise Rezek</h4><p>who called</p><h4>Dale Rezek, Marcus Ibarra, Steph Kucera, Walter and Marjorie Dietz</h4><p>who kept looking</p><h4>Cody Brandt</h4><p>who said it back</p>
         <h4>Written, designed, built, lit, scored and directed by</h4><p>Claude, for Relics</p>
         <h4>Voices</h4><p>Original synthetic performances, designed from written descriptions with VoxCPM2 (Apache 2.0). No real person's voice was used or imitated.</p>
-        <h4>Scanned materials and props</h4><p>Poly Haven, CC0</p><h4>People</h4><p>MakeHuman community assets, CC0</p><h4>Made with</h4><p>three.js, three-mesh-bvh, Blender, IBM Plex, Libre Caslon</p>
+        <h4>Scanned materials and props</h4><p>Poly Haven, CC0</p><h4>Recorded sounds and instruments</h4><p>Freesound contributors, via FSD50K, CC0</p><h4>People</h4><p>MakeHuman community assets, CC0</p><h4>Made with</h4><p>three.js, three-mesh-bvh, Blender, IBM Plex, Libre Caslon</p>
         <h4 style="margin-top:16vh">If something is wrong and you cannot speak, many places let you text the emergency number.<br>If you can only whisper, whisper the address first.</h4><div style="height:40vh"></div></div><div class="hint">Press Escape to skip</div>`);
       this.open(el);
       const roll = el.querySelector('.roll') as HTMLElement;

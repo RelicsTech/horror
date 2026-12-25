@@ -37,7 +37,7 @@ export async function listen(s: Stage, ids: string[], o: SayOpts, gap = 1.5) {
 }
 
 export const friday: Chapter = {
-  id: 'friday', title: 'Friday', sub: 'January 16', zones: ['ext', 'living'],
+  id: 'friday', title: 'Friday', sub: 'January 16',
   setup(s) {
     const g = s.g;
     dress(s, HIDDEN, { tod: 'morning', lamps: {} });
@@ -180,6 +180,7 @@ export const friday: Chapter = {
         g.screens.show('scr_tablet', Screens.sidenote('Speaker 2', 'Heard 219 times.', '21% of history synced'), 512, 340, 5);
         s.task('More of the history came through', 'The tablet is on the table');
         await s.use('tab', 'Sidenote tablet', 'Read the history', s.prop('tablet').node, { r: 0.24, reach: 2.2 });
+        void g.amb.score('read', 0.35, 10);
         await s.hold(g.ui.log(log('1214', '1220'), { count: 219, first: 'Dec 9', sync: 21, syncText: '21% of history synced. Up to December 20.', need: true }));
         s.task(null);
         await s.wait(0.6);

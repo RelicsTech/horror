@@ -497,6 +497,17 @@ def corner(o, group):
 
 # ---------------------------------------------------------------- export
 
+def calm(p, n, c, inv):
+    """Vertex bakes cannot be denoised as an image, so blend each point with near neighbours facing the same way."""
+    from scipy.spatial import cKDTree
+    m = inv.max() + 1
+    if m < 24: return c
+    first = np.zeros(m, np.int64); first[inv] = np.arange(len(inv)); P, N, C = p[first], n[first], c[first]
+    d, j = cKDTree(np.concatenate([P, N * .05], 1)).query(np.concatenate([P, N * .05], 1), k=min(m, 14), distance_upper_bound=.09, workers=2)
+    ok = np.isfinite(d); j = np.where(ok, j, 0); L = np.log(C.mean(1) + 1e-3); w = np.exp(-(d / .045) ** 2) * ok * np.exp(-np.abs(L[j] - np.median(np.where(ok, L[j], L[:, None]), 1)[:, None]) * .7)
+    return ((C[j] * w[..., None]).sum(1) / np.maximum(w.sum(1), 1e-6)[:, None])[inv].astype(np.float32)
+
+
 def mesh_arrays(o, groups=()):
     """Triangulated, split-normal vertex streams in three.js space, one block per material."""
     me = o.data
@@ -525,7 +536,7 @@ def mesh_arrays(o, groups=()):
         _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel()
         cnt = np.bincount(inv).astype(np.float32)
         c = np.stack([np.bincount(inv, c[:, k]) / cnt for k in range(3)], 1)[inv]
-        st[f'_L{i}'] = encode_irr(c)
+        st[f'_L{i}'] = encode_irr(calm(p * np.array(o.scale), nn, c, inv))
     out = []
     tri = tl.reshape(-1, 3)
     for mi, m in enumerate(me.materials):

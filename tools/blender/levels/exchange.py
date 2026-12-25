@@ -112,19 +112,21 @@ def shell():
     wall_y(9.47, 9.5, 10.55, 13.5, 0, H, 'wall_cream', [D_PW], dado=(1.4, 'wall_green')); wall_y(12.5, 12.52, 10.55, 13.5, 0, H, 'wall_cream', dado=(1.4, 'wall_green'))
     # stair head
     wallbox('f', (9.5, 15.9, -.2), (10.6, 17.0, 0), 'floor_switch'); wallbox('c', (9.5, 13.65, H - .4), (10.6, 17.0, H - .3), 'ceil_paint')
-    wall_x(13.62, 13.65, 9.5, 10.6, -.5, H - .4, 'wall_cream'); wall_x(17.0, 17.02, 9.5, 10.6, 0, H - .4, 'wall_cream'); wall_y(9.47, 9.5, 13.65, 17.0, -.4, H - .4, 'wall_cream', [D_ST]); wall_y(10.6, 10.62, 13.65, 17.0, -.4, H - .4, 'wall_cream')
+    wall_x(13.62, 13.65, 9.5, 10.6, -.25, H - .4, 'wall_cream'); wall_x(17.0, 17.02, 9.5, 10.6, 0, H - .4, 'wall_cream'); wall_y(9.47, 9.5, 13.65, 17.0, -.4, H - .4, 'wall_cream', [D_ST]); wall_y(10.6, 10.62, 13.65, 17.0, -.4, H - .4, 'wall_cream')
     # ---- vault
     Ctx.zone = 'vault'
     M = 'wall_vault'; ZT = VZ + 2.45
     n = 14; rise = -VZ / n
     for i in range(n):
         y = 15.9 - i * .22; o = wallbox('st', (9.5, y - .24, -(i + 1) * rise - .05), (10.6, y, -(i + 1) * rise), 'floor_vault') if i < n - 1 else None
+        if o: o['col'] = 0  # walked on as a ramp, below
         if i < n - 1: box('ns', (1.1, .03, .012), (10.05, y - .225, -(i + 1) * rise + .004), 'steel_rust', bevel=.003, kind='vc')
-    col((9.5, 12.9, VZ - .1), (10.6, 12.9, VZ))
+    ramp = grid('ramp', 1.1, 3.0, 1, 1, lambda u, v: (0, 0, 0), 'plastic_grey', loc=(9.5, 15.9 - 14 * .22, VZ)); ramp['kind'] = 'col'; ramp['col'] = 1
+    for v in ramp.data.vertices: v.co = (1.1 if v.co.x > .5 else 0, 14 * .22 if v.co.y > 1 else 0, -VZ if v.co.y > 1 else 0)
     wall_y(9.47, 9.5, 12.8, 17.0, VZ, -.0, M, [(15.9, 17.0, -.2, 0)]); wall_y(10.6, 10.62, 12.8, 17.0, VZ, -.2, M); wall_x(15.9, 15.95, 9.5, 10.6, VZ, -.2, M)
-    wallbox('c', (9.5, 12.8, -.45), (10.6, 13.62, -.25), M)
+    wallbox('c', (9.5, 12.8, -.25), (10.6, 13.62, -.2), M)
     wallbox('f', (9.4, 9.6, VZ - .2), (12.4, 12.8, VZ), 'floor_vault'); wallbox('c', (9.4, 9.6, -.45), (12.4, 12.8, -.35), M)
-    wall_x(12.8, 12.83, 9.4, 12.4, VZ, -.35, M, [(9.5, 10.6, VZ, -.35)]); wall_x(9.57, 9.6, 9.4, 12.4, VZ, -.35, M); wall_y(12.4, 12.43, 9.6, 12.8, VZ, -.35, M); wall_y(9.37, 9.4, 9.6, 12.8, VZ, -.35, M, [(9.8, 11.2, VZ, VZ + 2.2)])
+    wall_x(12.8, 12.83, 9.4, 12.4, VZ, -.2, M, [(9.5, 10.6, VZ, -.35)]); wall_x(9.57, 9.6, 9.4, 12.4, VZ, -.35, M); wall_y(12.4, 12.43, 9.6, 12.8, VZ, -.35, M); wall_y(9.37, 9.4, 9.6, 12.8, VZ, -.35, M, [(9.8, 11.2, VZ, VZ + 2.2)])
     wallbox('f', (3.2, 9.8, VZ - .2), (9.4, 11.2, VZ), 'floor_vault'); wallbox('c', (3.2, 9.8, VZ + 2.2), (9.4, 11.2, VZ + 2.35), M); wall_x(9.77, 9.8, 3.2, 9.4, VZ, VZ + 2.2, M); wall_x(11.2, 11.23, 3.2, 9.4, VZ, VZ + 2.2, M)
     wallbox('f', (0, 2.0, VZ - .2), (3.2, 17.0, VZ), 'floor_vault'); wallbox('c', (0, 2.0, ZT), (3.2, 17.0, ZT + .1), M)
     wall_y(-.03, 0, 2.0, 17.0, VZ, ZT, M); wall_x(1.97, 2.0, 0, 3.2, VZ, ZT, M); wall_x(17.0, 17.03, 0, 3.2, VZ, ZT, M)
@@ -145,6 +147,7 @@ def opening(o, y, depth, m='trim_green', axis='x', zone=None):
     z = Ctx.zone; Ctx.zone = zone or z
     if axis == 'x': place(door_frame, (o[0], y, 0), 0, o[1] - o[0], o[3], depth, m)
     else: place(door_frame, (y, o[0], 0), 90, o[1] - o[0], o[3], depth, m)
+    e = depth / 2 + .012; a, b = ((o[0], y - e), (o[1], y + e)) if axis == 'x' else ((y - e, o[0]), (y + e, o[1])); solid(bbox('sill', (*a, -.06), (*b, .006), 'oak_dark', bevel=.003))
     Ctx.zone = z
 
 
@@ -220,10 +223,10 @@ def living():
     for y in (.6, .85, 1.1): tube('hh', [(6.965, y, 1.70), (6.92, y, 1.69), (6.90, y, 1.72)], .005, 'iron_black', seg=6)
     cg = grid('coat', .46, .95, 22, 26, lambda u, v: (.05 * (1 - v) * (u - .5), 0, .07 + .05 * math.sin(u * math.pi) + .02 * math.sin(u * 21) * (1 - v)), 'coat_holly', loc=(6.97, .85, 1.24), rot=(90, 0, -90), thick=.02)
     place(wall_plate, (5.62, .0, 1.28), 180); place(wall_plate, (5.25, 6.0, 1.28), 0); place(wall_plate, (3.0, .0, .4), 180, 'outlet'); place(wall_plate, (0, 1.75, 1.18), 90, 'outlet'); place(wall_plate, (7.0, 4.5, .4), -90, 'outlet')
-    model('wall_clock', (3.0, 5.985, 2.15), 0, 1.0, pivot='back'); place(baseboard, (5.0, .0, 0), 180, 4.2)
+    model('wall_clock', (3.0, 5.955, 2.15), 180, 1.0, pivot='centre'); place(baseboard, (5.0, .0, 0), 180, 4.2)
     # old office leftovers: phone jack 110, county plate, notice board
     box('jk', (.06, .03, .06), (6.985, 4.62, .30), 'bakelite', bevel=.004); quad('jl', .045, .012, (6.9685, 4.62, .315), 'pr_plate', rot=(90, 0, -90))
-    box('nb', (1.1, .025, .75), (4.45, 5.985, 1.68), 'fiber', bevel=.002); 
+    box('nb', (1.1, .025, .75), (4.45, 5.985, 1.68), 'fiber', bevel=0, kind='lm'); 
     for a, b in ((-.56, 0), (.56, 0)): box('nf', (.035, .035, .82), (4.45 + a, 5.98, 1.68), 'oak', bevel=.004)
     for z in (-.39, .39): box('nf', (1.15, .035, .035), (4.45, 5.98, 1.68 + z), 'oak', bevel=.004)
     quad('mp', .52, .40, (4.24, 5.970, 1.72), 'pr_map', rot=(90, 0, 0)); quad('tr', .20, .27, (4.75, 5.970, 1.78), 'pr_transcript', rot=(90, -3, 0)); quad('ct', .17, .12, (4.72, 5.970, 1.46), 'pr_county', rot=(90, 2, 0))
@@ -327,9 +330,9 @@ def switchroom():
     place(mdf_ladder, (.72, 14.2, 0), 90); solid(model('tool_cart', (7.9, 11.2, 0), 80, .85)); model('metal_toolbox', (7.85, 11.35, .82), 80, .8); model('screwdrivers_02', (7.95, 10.95, .82), 30, 1); model('modified_thermos', (7.75, 11.0, .82), 0, .9)
     solid(model('utility_box_02', (8.98, 13.4, 0), -90, 1.25)); solid(model('Shelf_01', (9.18, 8.7, 0), -90, .95)); 
     for i, z in enumerate((.28, .62, .98, 1.34, 1.68)): model('russian_food_cans_01' if i == 4 else 'cardboard_box_01', (9.18, 8.5 + .12 * (i % 3), z), 80 + i * 20, .42 if i != 4 else 1)
-    solid(model('wooden_crate_02', (8.7, 16.4, 0), 5, .9)); model('cardboard_box_01', (8.75, 16.4, .42), 30, .9); solid(model('wooden_ladder_02', (3.0, 16.5, 0), 95, 1)); model('metal_trash_can', (2.3, 16.55, 0), 0, .55, only=['metal_trash_can', 'handle'], skip=['rust', 'lid'])
+    solid(model('wooden_crate_02', (8.2, 13.9, 0), 92, .9)); model('cardboard_box_01', (8.2, 13.95, .42), 30, .9); solid(model('wooden_ladder_02', (3.0, 16.5, 0), 95, 1)); model('metal_trash_can', (2.3, 16.55, 0), 0, .55, only=['metal_trash_can', 'handle'], skip=['rust', 'lid'])
     # wall phones, notices, conduit
-    quad('ps', .5, .7, (4.0, 16.99, 1.8), 'pr_poster', rot=(90, 0, 0)); quad('sg', 1.5, .3, (4.72, 7.905, 2.62), 'pr_plate', rot=(90, 0, 180)); model('wall_clock', (6.6, 16.995, 2.5), 0, 1.1, pivot='back')
+    quad('ps', .5, .7, (4.0, 16.99, 1.8), 'pr_poster', rot=(90, 0, 0)); quad('sg', 1.5, .3, (4.72, 7.905, 2.62), 'pr_plate', rot=(90, 0, 180)); model('wall_clock', (6.6, 16.96, 2.5), 180, 1.3, pivot='centre')
     for z in (2.9, 2.96, 3.02): tube('cn', [(9.32, 8.0, z), (9.32, 16.9, z)], .013, 'steel', seg=8, smoothpath=False)
     place(wall_plate, (3.75, 7.9, 1.28), 180); model('power_box_01', (9.35, 14.6, 1.5), -90, 1.1, pivot='back')
     # paging speaker horns: small, everywhere, easy to stop seeing

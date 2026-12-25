@@ -22,7 +22,7 @@ function lowPlaces(s: Stage) {
 const patrol = [P(8.2, 9.2), P(8.2, 11.5), P(2.9, 11.4), P(2.9, 13.8), P(7.9, 13.8), P(8.2, 15.4), P(8.2, 11.5)];
 
 export const sunday: Chapter = {
-  id: 'sunday', title: 'Sunday', sub: 'January 18', zones: ['living', 'hall'],
+  id: 'sunday', title: 'Sunday', sub: 'January 18',
   setup(s) {
     const g = s.g;
     dress(s, HIDDEN, { tod: 'ice', lamps: { lamp: 0.9, hall: 0.55, pw: 1 } });
@@ -49,6 +49,7 @@ export const sunday: Chapter = {
         s.task(null);
         await s.move(P(3.0, 1.62), 0, -0.55, 0.6);
         g.flags.quietCaps = true;
+        void g.amb.score('read', 0.4, 8);
         await s.hold(g.ui.log(log('1225', '0115'), { count: 304, first: 'Dec 9', sync: 100, syncText: 'History complete.', need: true }));
         await s.wait(0.9);
         await s.say('hn.4.01', { gap: 1.6 });
@@ -58,6 +59,7 @@ export const sunday: Chapter = {
         await s.say('h.4.01', { gap: 1.2 });
         await s.say('lo.4.04', { ...lo, gap: 1.6 });
         // he pulls the plug on her
+        void g.amb.score(null, 0, 0.3);
         void s.sfx('power_down', P(5, 3, 2.5), 0.8); g.amb.stopPoints();
         g.world.lamps({ living: 0, lamp: 0, hall: 0, pw: 0, sw: 0, hub: 0, pilot: 0 });
         await s.wait(1.6);
@@ -82,6 +84,7 @@ export const sunday: Chapter = {
         const lowell = await s.actor('lowell');
         await s.until(() => s.near(P(4.7, 7.0), 1.6) || g.level.current === 'switch');
         await s.say('lo.4.06', { ...pa(AT.paHall), gap: 0.8 });
+        void g.amb.score('hunt', 0.4, 5);
         const h = new Hunter(s, lowell, patrol, () => caught(s));
         s.go(s.wait(1).then(() => s.say('lo.4.07', { ...pa(P(2.2, 7.6, 2.5)), gap: 0.5 })));
         await s.wait(5.5);
@@ -95,7 +98,7 @@ export const sunday: Chapter = {
         s.go((async () => { await s.wait(9); await s.say('lo.4.08', { ...pa(AT.paNorth) }); await s.wait(14); await s.say('lo.4.09', { ...pa(AT.paEast) }); })());
         lowPlaces(s);
         await s.until(() => g.player.pos.y < -1.5);
-        h.end();
+        h.end(); void g.amb.score(null, 0, 5);
         g.doors.set('door_stairs', false); g.doors.lock('door_stairs', 'No. Not back up there.');
         s.task(null);
       },
@@ -228,6 +231,7 @@ export const sunday: Chapter = {
         await s.say('h.4.05', { gap: 0.6 });
         for (let i = 0; i < 5; i++) { g.feel(P(7.75, 3.5, -2.6 + i * 0.4), 1.1); await s.wait(0.5); }
         // hold it shut
+        void g.amb.score('call', 0.5, 6);
         s.task('Hold the hatch shut', 'Keep the button down');
         let slack = 0, held = 0, push = 0, next = 1.5, over = false;
         const lift = 0.13;
@@ -253,6 +257,7 @@ export const sunday: Chapter = {
         await s.say('lo.4.12', { ...hv, gap: 1.4 });
         await s.say('h.4.06', { gap: 1.8 });
         // somebody else is in the building
+        void g.amb.score(null, 0, 1.5);
         const W = P(7.1, 3.0, 1.2);
         const hit = async (n: number) => { void s.sfx('sledge_' + n, W, 1.1); g.feel(W, 1.6); s.tag('SOMETHING HITTING THE WALL', W, 1.6, 'hit'); push = 0; const y = g.player.pitch; await s.tween(0.16, (k) => (g.player.pitch = y + 0.05 * Math.sin(k * Math.PI))); };
         await hit(1); next = 99; await s.wait(1.3); await hit(2); await s.wait(1.1);

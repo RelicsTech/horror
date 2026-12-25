@@ -33,6 +33,7 @@ export class World {
     r.set('porch', t.street);
     r.set('town', t.town);
     s.u.top.value.set(t.top); s.u.low.value.set(t.low); s.u.glow.value.set(t.glow); s.u.stars.value = t.stars;
+    this.g.level?.thaw(n === 'spring');
     s.setSnow(t.snow, t.snowCol, t.wind);
     (this.g.engine.scene.fog as THREE.FogExp2).color.set(t.fog);
     this.g.engine.post.u.uWarm.value = t.warm;

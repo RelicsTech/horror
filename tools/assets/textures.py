@@ -102,6 +102,7 @@ for m, res in MODELS.items():
             enc(name, 'r', rs(a[..., :3], min(res, 512)), False, 'etc'); o['metal'] = 1
         else: o['rough'] = p.get('roughnessFactor', .6)
         if x.get('doubleSided') and cut: o['double'] = True
+        if x.get('alphaMode') == 'BLEND' and 'glass' in x['name'].lower(): o = dict(color='#dfe6e4', rough=.05, alpha='blend', opacity=.14)
         mats[name] = o
 json.dump(index, open(f'{OUT}/index.json', 'w'), separators=(',', ':'))
 os.makedirs(f'{ROOT}/public/levels', exist_ok=True)

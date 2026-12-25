@@ -1,6 +1,7 @@
 import './ui/style.css';
 import { Game } from './game/game';
 import { Director } from './story/director';
+import type { LevelDef } from './core/level';
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const ui = document.getElementById('ui')!;
@@ -38,6 +39,7 @@ async function boot() {
     g.paused = true;
     if (g.level.def.name !== 'exchange') { const b = g.ui.loading('Loading'); await g.setLevel('exchange', ['living']); b.done(); }
     g.titleShot();
+    void g.amb.score('title', 0.5, 3);
     const [save, meta] = await Promise.all([g.saves.read(), g.saves.meta()]);
     const el = g.ui.title(save ? { label: save.data.label, recovered: save.recovered } : null, meta);
     const begin = (f: () => Promise<void>) => { void g.audio.resume(); g.ui.closeAll(); el.style.pointerEvents = 'none'; void f(); };
@@ -49,9 +51,17 @@ async function boot() {
     };
   };
   d.onFinished = () => void title();
+  // while the menu is up, fetch the rest: the dispatch room first, then every other room of the exchange
+  void (async () => {
+    const files: string[] = [];
+    for (const n of ['dispatch', 'exchange']) { const l = await g.assets.json<LevelDef>(`levels/${n}.json`); files.push('levels/' + l.collision, ...l.zones.flatMap((z) => [z.glb, ...z.lm].map((f) => 'levels/' + f)), ...(l.tex ?? [])); }
+    g.assets.prefetch([...new Set(files)]);
+  })().catch(() => {});
   // Escape releases the pointer before the page hears about it, so losing the lock is what pauses
   g.input.onLockLost = () => g.ui.pause();
   addEventListener('visibilitychange', () => { if (document.hidden) g.ui.pause(); });
+  // browsers hold audio back until the first click or key
+  for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => void g.audio.resume(), { once: true });
   await title();
 }
 void boot();

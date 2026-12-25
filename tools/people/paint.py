@@ -68,10 +68,10 @@ def surf(fn, nu, nv, wrap=True):
 
 def cap(g, skin, BI, J, hv, ex, body):
     """Seed cap: six-panel crown fitted to this head, and a curved bill."""
-    top = hv[:, 1].max(); ring = top - .092; q = hv[(hv[:, 1] > ring - .02) & (hv[:, 1] < ring + .03)]; cx = 0; cz = (q[:, 2].max() + q[:, 2].min()) / 2; rx = (q[:, 0].max() - q[:, 0].min()) / 2 + .011; rz = (q[:, 2].max() - q[:, 2].min()) / 2 + .012; h = top - ring + .008
+    top = hv[:, 1].max(); ring = top - .079; q = hv[(hv[:, 1] > ring - .02) & (hv[:, 1] < ring + .03)]; cx = 0; cz = (q[:, 2].max() + q[:, 2].min()) / 2; rx = (q[:, 0].max() - q[:, 0].min()) / 2 + .011; rz = (q[:, 2].max() - q[:, 2].min()) / 2 + .012; h = top - ring + .008
     def crown(u, v): t = u * 2 * np.pi; s = np.sin(v * np.pi / 2); r = np.cos(v * np.pi / 2) ** .55; r *= 1 - .012 * abs(np.cos(3 * t)) ** 8 * (v < .98); return (cx + rx * r * np.cos(t), ring + h * s, cz + rz * r * np.sin(t))
     P, F = surf(crown, 48, 12); rigid(g, skin, BI, 'head', P, F[:, ::-1], ex['mat'], 'cap')
-    def bill(u, v): t = np.pi / 2 + (u - .5) * 2.15; e = .075 * np.cos((u - .5) * 2.6); x = cx + rx * np.cos(t) * (1 + .05 * v); z = cz + rz * np.sin(t) + e * v; return (x, ring + .006 - .035 * v * .6 - .16 * x * x * (2 + 3 * v) + 0, z)
+    def bill(u, v): t = np.pi / 2 + (u - .5) * 2.15; e = .082 * np.cos((u - .5) * 2.6); x = cx + rx * np.cos(t) * (1 + .05 * v); z = cz + rz * np.sin(t) + e * v; return (x, ring + .012 - .012 * v - .9 * x * x * (.6 + .9 * v), z)
     P, F = surf(bill, 20, 5); rigid(g, skin, BI, 'head', np.concatenate([P, P - [0, .003, 0]]), np.concatenate([F[:, ::-1], F + len(P)]), ex['mat'], 'bill')
 def badge(g, skin, BI, J, hv, ex, body):
     c = J[BI['spine01']]; q = body[(abs(body[:, 0] - .095) < .02) & (abs(body[:, 1] - (J[BI['clavicle.L']][1] - .10)) < .025)]; z = q[:, 2].max() + .036; y = J[BI['clavicle.L']][1] - .10; P = [(.095, y, z + .006)]

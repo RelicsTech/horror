@@ -10,7 +10,7 @@ export const AT = {
   paLiving: P(5.0, 5.9, 2.7), paHall: P(5.0, 7.93, 2.55), paEast: P(9.3, 10.2, 2.55), paNorth: P(0.35, 16.9, 2.55), paPower: P(9.52, 12.6, 2.4), kitchen: P(0.6, 4.2, 1.9),
 };
 export type Beat = { id: string; label?: string; run: (s: Stage) => Promise<void> };
-export interface Chapter { id: string; title: string; sub: string; zones: string[]; setup: (s: Stage) => Promise<void> | void; beats: Beat[] }
+export interface Chapter { id: string; title: string; sub: string; setup: (s: Stage) => Promise<void> | void; beats: Beat[] }
 
 /** Put every movable thing where a chapter expects it, so a chapter can start from nothing. */
 export function dress(s: Stage, hidden: string[], o: { tod: string; lamps: Record<string, number>; hearing?: number }) {

@@ -16,6 +16,8 @@ export interface ZoneDef {
   sees: string[];
 }
 export interface LevelDef {
+  /** every texture file the level uses, for prefetching */
+  tex?: string[];
   name: string;
   zones: ZoneDef[];
   collision: string;
@@ -67,6 +69,9 @@ export class Level {
   current = '';
   private emitters: { m: THREE.MeshStandardMaterial; g: string; p: number }[] = [];
   private lastVersion = -1;
+  /** snow outside; by April the same ground is last year's grass */
+  private ground: THREE.MeshStandardMaterial[] = [];
+  thaw(on: boolean) { for (const m of this.ground) m.color.set(on ? (m.name === 'snow' ? '#7f7a4a' : '#6b5d43') : '#ffffff'); }
   /** materials that a canvas draws into, by slot name */
   readonly screens = new Map<string, THREE.MeshStandardMaterial[]>();
 
@@ -100,9 +105,12 @@ export class Level {
     return l;
   }
 
-  load(names: string[], onBytes?: (n: number) => void) {
-    return Promise.all(names.map((n) => this.loadZone(this.zones.get(n)!, onBytes)));
+  /** Load zones together. Progress counts each zone's geometry as half of it and its textures as the rest. */
+  load(names: string[], onProgress?: (f: number) => void) {
+    const f = names.map(() => 0);
+    return Promise.all(names.map((n, i) => this.loadZone(this.zones.get(n)!, (x) => { f[i] = x; onProgress?.(f.reduce((a, b) => a + b, 0) / f.length); }).then(() => { f[i] = 1; onProgress?.(f.reduce((a, b) => a + b, 0) / f.length); })));
   }
+  get ready() { return [...this.zones.values()].every((z) => z.ready); }
 
   /** Material for things that are not part of the bake: people, held items. */
   litMaterial(name: string, cube: THREE.Vector3[], pending: Promise<unknown>[] = []) {
@@ -112,10 +120,11 @@ export class Level {
     return m;
   }
 
-  private loadZone(z: Zone, onBytes?: (n: number) => void): Promise<void> {
+  private loadZone(z: Zone, onProgress?: (f: number) => void): Promise<void> {
     return (z.loaded ??= (async () => {
       const pend: Promise<unknown>[] = [];
-      const gltf = await this.a.glb('levels/' + z.def.glb, onBytes);
+      const gltf = await this.a.glb('levels/' + z.def.glb);
+      onProgress?.(0.4);
       const cache = new Map<string, THREE.MeshStandardMaterial>();
       const nodes = [...gltf.scene.children];
       for (const node of nodes) {
@@ -137,6 +146,7 @@ export class Level {
             const d = m.userData.def;
             if (d.emit) this.emitters.push({ m, g: d.emit, p: d.emitPower ?? 1 });
             if (d.canvas) this.screens.set(d.canvas, [...(this.screens.get(d.canvas) ?? []), m]);
+            if (mn.startsWith('snow')) this.ground.push(m);
             cache.set(key, m);
           }
           mesh.material = m;
@@ -160,7 +170,8 @@ export class Level {
           }),
         ),
       );
-      await Promise.all(pend);
+      let n = 0;
+      await Promise.all(pend.map((p) => p.then(() => onProgress?.(0.4 + (0.6 * ++n) / pend.length))));
       z.ready = true;
       this.lastVersion = -1;
     })());
@@ -168,8 +179,10 @@ export class Level {
 
   zoneAt(p: THREE.Vector3) {
     const c = this.zones.get(this.current);
-    if (c?.contains(p)) return this.current;
-    for (const z of this.zones.values()) if (z.contains(p)) return z.def.name;
+    // outdoors is everywhere the rooms are not, so it only counts when no room does
+    if (this.current !== 'ext' && c?.contains(p)) return this.current;
+    for (const z of this.zones.values()) if (z.def.name !== 'ext' && z.contains(p)) return z.def.name;
+    if (this.zones.get('ext')?.contains(p)) return 'ext';
     return this.current;
   }
 
