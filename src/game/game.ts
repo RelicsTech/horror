@@ -216,11 +216,11 @@ export class Game {
   titleShot() {
     for (const p of this.level.props.values()) { p.node.position.copy(p.home); p.node.quaternion.copy(p.homeQ); p.node.visible = !['parcel', 'heater', 'truck', 'cruiser', 'sledge', 'toner', 'photo', 'flyer', 'bowl', 'laptop'].includes(p.name); }
     this.world.setTime('night');
-    this.world.lamps({ living: 0, hall: 0, bed: 0, bath: 0, sw: 0, pw: 0, den: 0, lamp: 1.3, jack: 1, hub: 1, pilot: 1, street: 1 });
+    this.world.lamps({ living: 0, hall: 0, bed: 0, bath: 0, sw: 0, pw: 0, den: 0, lamp: 0.95, jack: 1, hub: 1, pilot: 1, street: 1 });
     this.world.unsteady('jack', 1, 'bulb');
     this.expBias = 1.3; this.world.exp = -1;
     this.engine.post.u.uFade.value = 0;
-    this.player.place(new THREE.Vector3(4.4, 0, -3.2), -1.08, -0.02);
+    this.player.place(new THREE.Vector3(4.25, 0, -2.75), -0.8, -0.02);
     this.player.fixedEye = 1.3; this.player.eye = 1.3;
     // one pool of light on the switchboard; reset() puts the lamp out again
     const l = this.engine.lamp2;

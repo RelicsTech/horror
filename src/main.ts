@@ -43,6 +43,14 @@ async function boot() {
     void g.amb.score('title', 0.5, 3);
     const [save, meta] = await Promise.all([g.saves.read(), g.saves.meta()]);
     const el = g.ui.title(save ? { label: save.data.label, recovered: save.recovered } : null, meta);
+    // the room comes up out of black once a few frames have been drawn; whoever sets the fade next takes over
+    const fade = g.engine.post.u.uFade; let v = (fade.value = 1), n = 0, t0 = 0;
+    const rise = (t: number) => {
+      if (fade.value !== v) return;
+      if (++n > 8) { t0 ||= t; const k = Math.min(1, (t - t0) / 1600); fade.value = v = 1 - k * k * (3 - 2 * k); }
+      if (v > 0) requestAnimationFrame(rise);
+    };
+    requestAnimationFrame(rise);
     const begin = (f: () => Promise<void>) => { void g.audio.resume(); g.ui.closeAll(); g.input.lock(); /* now, while the click still counts; loading may outlast it */ el.style.pointerEvents = 'none'; void f(); };
     g.ui.onMenu = {
       cont: () => begin(async () => { const s = await g.saves.read(); await d.play(s ? { save: s.data } : { chapter: 'prologue' }); }),
