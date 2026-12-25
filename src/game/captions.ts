@@ -115,6 +115,7 @@ export class Captions {
     this.t += dt;
     const keep: Cap[] = [];
     let edgeRow = 0;
+    const low = h * 0.74; // subtitles have the rest
     for (const c of this.list) {
       const age = this.t - c.born;
       if (this.t > c.until + 0.5) {
@@ -141,7 +142,7 @@ export class Captions {
           if (behind) off *= 2;
         }
         x = THREE.MathUtils.clamp(x, mx, w - mx);
-        y = THREE.MathUtils.clamp(y, c.h + 14, h - 110);
+        y = THREE.MathUtils.clamp(y, c.h + 14, Math.max(c.h + 14, low));
       }
       const k = isNaN(c.x) ? 1 : 1 - Math.exp(-dt * 11);
       c.x = isNaN(c.x) ? x : c.x + (x - c.x) * k;
@@ -155,7 +156,10 @@ export class Captions {
     for (let i = keep.length - 1; i > 0; i--)
       for (let j = i - 1; j >= 0; j--) {
         const a = keep[i], b = keep[j];
-        if (Math.abs(a.x - b.x) < 260 && a.y > b.y - b.h - 4 && b.y > a.y - a.h - 4) b.y = a.y - a.h - 6 > b.h + 14 ? a.y - a.h - 6 : a.y + b.h + 6;
+        if (Math.abs(a.x - b.x) > (a.w + b.w) / 2 + 8 || a.y <= b.y - b.h - 4 || b.y <= a.y - a.h - 4) continue;
+        if (a.y - a.h - 6 > b.h + 14) b.y = a.y - a.h - 6;
+        else if (a.y + b.h + 6 < low) b.y = a.y + b.h + 6;
+        else { b.until = Math.min(b.until, this.t - 0.5); b.el.style.opacity = '0'; } // no room for both: the older one has been read
       }
     for (const c of keep) c.el.style.transform = `translate(-50%,-100%) translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`;
   }
