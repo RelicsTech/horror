@@ -46,8 +46,8 @@ def material(name, albedo=(.5, .5, .5), tile=1.0, emit=None, glass=False):
     if glass:
         b = nt.nodes.new('ShaderNodeBsdfTransparent')
         b.inputs[0].default_value = (.92, .95, .94, 1)
-    elif name.startswith('shade_'):  # fabric lets the lamp glow through
-        b = nt.nodes.new('ShaderNodeBsdfTranslucent'); b.inputs[0].default_value = (.86, .74, .56, 1)
+    elif name.startswith('shade_'):  # fabric lets part of the lamp through; straight, because scattering it would be all fireflies
+        b = nt.nodes.new('ShaderNodeBsdfTransparent'); b.inputs[0].default_value = (.64, .56, .46, 1)
     else:
         b = nt.nodes.new('ShaderNodeBsdfDiffuse')
         b.inputs[0].default_value = (*albedo, 1)
@@ -522,15 +522,17 @@ def buried(p, n, lit, tri, co):
     b = sum(l.mean(1) for l in lit); e = np.linalg.norm(co[tri] - co[np.roll(tri, 1, 1)], axis=2).max(1)
     big = np.zeros(len(co), bool); big[tri[e > .14].ravel()] = True
     key = np.concatenate([np.round(p * 500), np.round(n * 3)], 1).astype(np.int32); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.ravel()
-    P, N, B = p[first], n[first], b[first]; vert = cKDTree(co).query(P, workers=3)[1]; Q = np.concatenate([P, N * .5], 1); T = cKDTree(Q)
+    P, N, B = p[first], n[first], np.bincount(inv, b) / np.bincount(inv); vert = cKDTree(co).query(P, workers=3)[1]; Q = np.concatenate([P, N * .5], 1); T = cKDTree(Q)
     c = np.where(big[vert])[0]
     if len(c) == 0 or len(P) < 24: return (np.arange(len(p)), None)
     d, j = T.query(Q[c], k=min(48, len(P)), distance_upper_bound=.6, workers=3); ok = np.isfinite(d); j = np.where(ok, j, 0); nb = np.where(ok, B[j], np.nan)
     ref = np.nanpercentile(nb, 70, axis=1); bad = B[c] < .22 * ref
     c, d, j, ok, ref = c[bad], d[bad], j[bad], ok[bad], ref[bad]; w = np.exp(-(d / .16) ** 2) * ok * (B[j] > .5 * ref[:, None]) + 1e-9 * ok * (B[j] > .5 * ref[:, None])
     print('  buried corners filled:', len(c), 'of', len(P), flush=True)
+    cnt = np.bincount(inv)
     def fill(l):
-        C = l[first].copy(); C[c] = (l[first][j] * w[..., None]).sum(1) / np.maximum(w.sum(1), 1e-12)[:, None]; return C[inv]
+        M = np.stack([np.bincount(inv, l[:, k]) / cnt for k in range(3)], 1).astype(np.float32); C = M.copy()  # welded points hold the mean of their corners
+        C[c] = (M[j] * w[..., None]).sum(1) / np.maximum(w.sum(1), 1e-12)[:, None]; return C[inv]
     return (None, fill)
 
 

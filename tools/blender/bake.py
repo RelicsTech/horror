@@ -49,6 +49,8 @@ def denoise(a, guide=None):
     """OIDN on the lightmap, with empty texels filled first so islands don't bleed into black."""
     rgb = a[..., :3].astype(np.float32); m = a[..., 3] > .5
     f = dilate(rgb, m, 24)
+    # a lone texel far brighter than its neighbours is a stray light path; the filter would smear it into a stain
+    y = f.max(-1); med = np.maximum(cv2.medianBlur(y, 5), 1e-4); f *= np.minimum(1, 2.5 * med / np.maximum(y, 1e-6))[..., None]
     out = oidn(f)
     if out is not None: f = out
     return dilate(np.where(m[..., None], f, 0), m, 16)
