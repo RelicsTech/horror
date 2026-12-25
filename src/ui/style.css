@@ -173,8 +173,9 @@ input[type='range']::-moz-range-thumb { width: 15px; height: 15px; border: 0; bo
 .credits h1 { font-size: 76px; letter-spacing: -0.045em; margin: 0 0 12vh; }
 .credits h4 { margin: 7vh 0 6px; font-weight: 400; color: var(--dim); font-size: 17px; }
 .credits p { margin: 0 auto; max-width: 640px; }
-.transcript { inset: 0; display: grid; place-items: center; }
-.transcript div { width: min(760px, 86vw); font-size: calc(25px * var(--cap)); line-height: 1.5; }
+/* bottom-anchored above the answers, fading out under the task line */
+.transcript { left: 0; right: 0; top: 12vh; bottom: 39vh; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
+.transcript div { background: linear-gradient(90deg, transparent, rgba(8, 10, 12, 0.62) 12%, rgba(8, 10, 12, 0.62) 88%, transparent); padding: 0.6em 3em; box-sizing: content-box; width: min(760px, 86vw); font-size: calc(25px * var(--cap)); line-height: 1.5; }
 .transcript p { margin: 0 0 0.55em; opacity: 0; transition: opacity 0.5s; }
 .transcript p.v { opacity: 1; }
 .transcript p.old { opacity: 0.32; }
