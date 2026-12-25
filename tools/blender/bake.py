@@ -16,7 +16,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('level'); ap.add_argument('--fast', action='store_true'); ap.add_argument('--only', default='')
 ap.add_argument('--no-bake', action='store_true'); ap.add_argument('--groups', default=''); ap.add_argument('--out', default='')
 A = ap.parse_args()
-OUT = os.path.join(ROOT, A.out or 'public/levels'); CACHE = os.path.join(ROOT, '.cache', A.level + ('_fast' if A.fast else ''))
+OUT = os.path.join(ROOT, A.out or '.cache/raw/levels'); CACHE = os.path.join(ROOT, '.cache', A.level + ('_fast' if A.fast else ''))
 os.makedirs(OUT, exist_ok=True); os.makedirs(CACHE, exist_ok=True)
 T0 = time.time()
 def log(*a): print(f'[{time.time() - T0:6.0f}s]', *a, flush=True)
@@ -34,7 +34,8 @@ def oidn(f):
     L = _LIB; P = C.c_void_p
     f = np.ascontiguousarray(f, np.float32); out = np.zeros_like(f); h, w = f.shape[:2]
     dev = P(L.oidnNewDevice(1)); L.oidnCommitDevice(dev)
-    fl = P(L.oidnNewFilter(dev, b'RTLightmap'))
+    fl = P(L.oidnNewFilter(dev, b'RT'))
+    L.oidnSetFilterBool.argtypes = [P, C.c_char_p, C.c_bool]; L.oidnSetFilterBool(fl, b'hdr', True)
     L.oidnSetSharedFilterImage.argtypes = [P, C.c_char_p, P, C.c_int] + [C.c_size_t] * 5
     for n, a in ((b'color', f), (b'output', out)): L.oidnSetSharedFilterImage(fl, n, a.ctypes.data, 3, w, h, 0, 0, 0)
     L.oidnCommitFilter(fl); L.oidnExecuteFilter(fl)
@@ -75,8 +76,16 @@ def main():
     vs, fs, n = [], [], 0
     bpy.context.view_layer.update()
     for o in cols:
-        me = o.data; me.calc_loop_triangles()
-        c = np.array([o.matrix_world @ v.co for v in me.vertices], np.float32)
+        me = o.data
+        if 'dim' in me:  # scanned model: an oriented box is a better collider than ten thousand triangles
+            c0 = np.array([v.co for v in me.vertices]); lo, hi = c0.min(0), c0.max(0); pad = (hi - lo) * .04
+            lo[:2] += pad[:2]; hi[:2] -= pad[:2]
+            q = np.array([(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+            t = [f for a in lib._BOXF for f in ((a[0], a[1], a[2]), (a[0], a[2], a[3]))]
+            c = np.array([o.matrix_basis @ V(v) for v in q], np.float32)
+            vs.append(np.stack([c[:, 0], c[:, 2], -c[:, 1]], 1)); fs.append(np.array(t) + n); n += 8; continue
+        me.calc_loop_triangles()
+        c = np.array([o.matrix_basis @ v.co for v in me.vertices], np.float32)
         t = np.array([t.vertices[:] for t in me.loop_triangles], np.int64)
         vs.append(np.stack([c[:, 0], c[:, 2], -c[:, 1]], 1)); fs.append(t + n); n += len(c)
     P = np.concatenate(vs); F = np.concatenate(fs).ravel()
@@ -147,10 +156,11 @@ def main():
     for p in probes: p['c'] = {k: v for k, v in p['c'].items() if max(v) > .0005}
     json.dump(probes, open(f'{OUT}/{A.level}_probes.json', 'w'), separators=(',', ':'))
 
-    zones = []
+    zones = []; gain = {z: [1, 1, 1] for z in L.ZONES}; pj = f'{OUT}/{A.level}.json'
+    if A.only and os.path.exists(pj): gain.update({z['name']: z.get('gain', [1, 1, 1]) for z in json.load(open(pj))['zones']})
     for z, d in L.ZONES.items():
         files = [f'{A.level}_{z}_{i}.webp' for i, g_ in enumerate(d['groups'])] if (z, 'lm') in merged else []
-        zones.append(dict(name=z, glb=f'{A.level}_{z}.glb', groups=d['groups'], lm=files, sees=d['sees'],
+        zones.append(dict(name=z, glb=f'{A.level}_{z}.glb', groups=d['groups'], lm=files, sees=d['sees'], gain=gain[z],
                           box=[[b[0], b[2], -b[4], b[3], b[5], -b[1]] for b in d['box']]))
         if z not in only: continue
         glb = lib.GLB()
@@ -161,7 +171,7 @@ def main():
                 f = f'{CACHE}/{z}_lm_{g_}.npy'
                 if not os.path.exists(f): continue
                 a = denoise(np.load(f).astype(np.float32))
-                e = np.sqrt(np.clip(a / lib.IRR_MAX, 0, 1)); e = np.round(np.nan_to_num(e) * 255).astype(np.uint8)
+                gain[z][i] = float(np.clip(np.percentile(a.max(-1), 99.8), .02, lib.IRR_MAX)); e = np.sqrt(np.clip(a / gain[z][i], 0, 1)); e = np.round(np.nan_to_num(e) * 255).astype(np.uint8)
                 # row 0 of a Blender image is the bottom; UVs were flipped on export
                 cv2.imwrite(f'{OUT}/{files[i]}', e[::-1, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, 92])
         if (z, 'vc') in merged:

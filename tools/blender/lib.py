@@ -61,12 +61,22 @@ def mat(name):
     return MATS[name] if name in MATS else material(name)
 
 
+CREATED = []
+
+
+def _alive(o):
+    try: return bool(o.name)
+    except ReferenceError: return False
+
+
 class Ctx:
     zone = 'x'
     kind = 'vc'
 
 
 def _finish(bm, name, m, loc=(0, 0, 0), rot=(0, 0, 0), smooth=35, kind=None, zone=None, scale=None, uv=True, uvscale=None):
+    # unique names: Blender's own .001 suffixing is quadratic in the number of same-named objects
+    name = f'{name}~{len(CREATED)}'
     me = bpy.data.meshes.new(name)
     bm.normal_update()
     bm.to_mesh(me)
@@ -75,7 +85,7 @@ def _finish(bm, name, m, loc=(0, 0, 0), rot=(0, 0, 0), smooth=35, kind=None, zon
     for x in ms:
         me.materials.append(mat(x))
     o = bpy.data.objects.new(name, me)
-    bpy.context.scene.collection.objects.link(o)
+    bpy.context.scene.collection.objects.link(o); CREATED.append(o)
     o.location = loc
     o.rotation_euler = Euler([math.radians(a) for a in rot])
     if scale:
@@ -106,7 +116,7 @@ def boxuv(o, k=None):
     p = co[vi]
     u = np.where(ax == 0, p[:, 1], p[:, 0]); w = np.where(ax == 2, p[:, 1], p[:, 2])
     out = np.stack([u * ts, w * ts], 1).astype(np.float32)
-    off = (hash(o.name) % 97) / 97.0
+    off = (sum(map(ord, o.name)) * 31 % 97) / 97.0
     if o['kind'] != 'lm':
         out += off
     uv.data.foreach_set('uv', out.ravel())
@@ -114,8 +124,59 @@ def boxuv(o, k=None):
 
 # ---------------------------------------------------------------- primitives
 
+class batch:
+    """`with batch():` collects un-beveled boxes, small cylinders and tubes as raw arrays and emits one mesh per material.
+    Frames and relay bays have tens of thousands of identical small parts; as objects they would take minutes."""
+    cur = None
+    def __enter__(s): s.d = {}; batch.cur = s; return s
+    def add(s, m, v, f):
+        a = s.d.setdefault(m, [[], [], 0]); a[0].append(v); a[1].extend([tuple(i + a[2] for i in q) for q in f]); a[2] += len(v)
+    def __exit__(s, *e):
+        batch.cur = None
+        if e[0]: return
+        for m, (vs, fs, n) in s.d.items():
+            me = bpy.data.meshes.new('batch'); me.from_pydata(np.concatenate(vs).tolist(), [], fs); me.materials.append(mat(m))
+            o = bpy.data.objects.new(f'batch~{len(CREATED)}', me); bpy.context.scene.collection.objects.link(o); CREATED.append(o)
+            o['zone'] = Ctx.zone; o['kind'] = Ctx.kind
+            me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(40)); boxuv(o)
+
+
+_BOXV = np.array([(x, y, z) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)], np.float32)
+_BOXF = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+
+
+def _rot(v, rot):
+    return v if not any(rot) else v @ np.array(Euler([math.radians(a) for a in rot]).to_matrix(), np.float32).T
+
+
 def box(name, size, loc, m, bevel=.004, rot=(0, 0, 0), seg=1, **k):
     """Beveled box. `loc` is the centre."""
+    if batch.cur and k.get('kind') != 'col':
+        if bevel <= 0 or min(size) < .012: return batch.cur.add(m, _rot(_BOXV * np.array(size, np.float32), rot) + np.array(loc, np.float32), _BOXF)
+        b = min(bevel, min(size) * .3); v = []; h = np.array(size, np.float32) / 2
+        # chamfered box: 24 corners
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                for sz in (-1, 1):
+                    for ax in range(3):
+                        p = h - b; p[ax] = h[ax]; v.append(p * (sx, sy, sz))
+        i = lambda sx, sy, sz, ax: (((sx > 0) * 4 + (sy > 0) * 2 + (sz > 0)) * 3) + ax
+        f = []
+        for ax in range(3):
+            o1, o2 = (ax + 1) % 3, (ax + 2) % 3
+            for sg in (-1, 1):
+                q = []
+                for a, c in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    t = [0, 0, 0]; t[ax] = sg; t[o1] = a; t[o2] = c; q.append(i(*t, ax))
+                f.append(tuple(q) if sg > 0 else tuple(q[::-1]))
+            for a in (-1, 1):
+                for c in (-1, 1):
+                    t0 = [0, 0, 0]; t0[ax] = -1; t0[o1] = a; t0[o2] = c; t1 = list(t0); t1[ax] = 1
+                    q = (i(*t0, o1), i(*t1, o1), i(*t1, o2), i(*t0, o2)); f.append(q if a * c < 0 else q[::-1])
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                for sz in (-1, 1): q = tuple(i(sx, sy, sz, a) for a in range(3)); f.append(q if sx * sy * sz > 0 else q[::-1])
+        return batch.cur.add(m, _rot(np.array(v, np.float32), rot) + np.array(loc, np.float32), f)
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1)
     bmesh.ops.scale(bm, vec=size, verts=bm.verts)
@@ -132,6 +193,11 @@ def bbox(name, a, b, m, **k):
 
 
 def cyl(name, r, h, loc, m, seg=20, bevel=.003, rot=(0, 0, 0), r2=None, **k):
+    if batch.cur:
+        t = np.arange(seg) * 2 * math.pi / seg; c = np.stack([np.cos(t), np.sin(t)], 1)
+        v = np.concatenate([np.c_[c * r, np.full(seg, -h / 2)], np.c_[c * (r if r2 is None else r2), np.full(seg, h / 2)]]).astype(np.float32)
+        f = [(i, (i + 1) % seg, seg + (i + 1) % seg, seg + i) for i in range(seg)] + [tuple(range(seg))[::-1], tuple(range(seg, 2 * seg))]
+        return batch.cur.add(m, _rot(v, rot) + np.array(loc, np.float32), f)
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r if r2 is None else r2, depth=h)
     if bevel:
@@ -196,7 +262,14 @@ def tube(name, pts, r, m, seg=8, closed=False, res=6, smoothpath=True, **k):
         prev = s
         t = d.cross(s)
         rr = r(i / (n - 1)) if callable(r) else r
-        rings.append([bm.verts.new(p + (s * math.cos(q) + t * math.sin(q)) * rr) for q in [2 * math.pi * j / seg for j in range(seg)]])
+        rings.append([(p + (s * math.cos(q) + t * math.sin(q)) * rr) for q in [2 * math.pi * j / seg for j in range(seg)]])
+    if batch.cur:
+        v = np.array([tuple(q) for a in rings for q in a], np.float32); nr = len(rings)
+        f = [(i * seg + j, i * seg + (j + 1) % seg, ((i + 1) % nr) * seg + (j + 1) % seg, ((i + 1) % nr) * seg + j) for i in range(nr if closed else nr - 1) for j in range(seg)]
+        c = v[:seg].mean(0); q = [v[i] for i in f[0]]; nn = np.cross(q[1] - q[0], q[3] - q[0])
+        if np.dot(nn, q[0] - c) < 0: f = [x[::-1] for x in f]
+        bm.free(); return batch.cur.add(m, v, f)
+    rings = [[bm.verts.new(q) for q in a] for a in rings]
     for i in range(n if closed else n - 1):
         a, b = rings[i], rings[(i + 1) % n]
         for j in range(seg):
@@ -285,7 +358,7 @@ def join(objs, name=None):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
-    bpy.ops.object.join()
+    if len(objs) > 1: bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active
     if name: o.name = name
     return o
@@ -293,26 +366,27 @@ def join(objs, name=None):
 
 def group_xf(objs, loc=(0, 0, 0), rot=0, pivot=(0, 0, 0)):
     """Place a prop built around the origin: rotate about Z then move."""
-    bpy.context.view_layer.update()
     M = Matrix.Translation(V(loc)) @ Matrix.Rotation(math.radians(rot), 4, 'Z') @ Matrix.Translation(-V(pivot))
-    for o in objs: o.matrix_world = M @ o.matrix_world
+    for o in objs: o.matrix_basis = M @ o.matrix_basis
     return objs
 
 
 class capture:
     """`with capture() as c:` collects every object created inside, for group_xf / join."""
     def __enter__(self):
-        self.before = set(bpy.data.objects); self.objs = []; return self
+        self.n = len(CREATED); self.objs = []; return self
     def __exit__(self, *a):
-        self.objs = [o for o in bpy.data.objects if o not in self.before]
+        self.objs = [o for o in CREATED[self.n:] if _alive(o)]
 
 
 def dyn(objs, name, pivot, zone=None):
     """Merge parts into one runtime-movable node with its origin at `pivot`."""
+    if name in ('truck', 'cruiser'):  # these come and go, so the game adds their collision itself
+        for o in [o for o in objs if o.get('kind') == 'col']: objs.remove(o); bpy.data.objects.remove(o)
+    objs = [o for o in objs if o.get('kind') != 'col']
     o = join(objs, name)
-    bpy.context.view_layer.update()
-    o.data.transform(Matrix.Translation(-V(pivot)) @ o.matrix_world)
-    o.matrix_world = Matrix.Translation(V(pivot))
+    o.data.transform(Matrix.Translation(-V(pivot)) @ o.matrix_basis)
+    o.matrix_basis = Matrix.Translation(V(pivot))
     o['kind'] = 'dyn'; o['zone'] = zone or Ctx.zone
     return o
 
@@ -358,9 +432,9 @@ def merge_zone(zone, kind):
     bpy.context.view_layer.update()
     for o in objs:
         if o.data.users > 1: o.data = o.data.copy()
-        o.data.transform(o.matrix_world); 
-        if o.matrix_world.determinant() < 0: o.data.flip_normals()
-        o.matrix_world = Matrix.Identity(4)
+        o.data.transform(o.matrix_basis); 
+        if o.matrix_basis.determinant() < 0: o.data.flip_normals()
+        o.matrix_basis = Matrix.Identity(4)
     o = join(objs, f'{zone}_{kind}')
     o['zone'] = zone; o['kind'] = kind
     return o
@@ -541,3 +615,77 @@ class GLB:
 
 def yup(v):
     return (v[0], v[2], -v[1])
+
+
+# ---------------------------------------------------------------- scanned models
+
+_LIBC = {}
+PH = os.environ.get('PH', '')
+
+
+def model(name, loc=(0, 0, 0), rot=0, scale=1, only=None, skip=(), tris=9000, kind=None, pivot='base', rot3=None, zone=None, tag=''):
+    """Place a Poly Haven model. pivot 'base' puts its footprint centre on `loc`.
+    `only` keeps parts whose name contains any of the given strings; `tris` caps the triangle count."""
+    key = (name, tuple(only or ()), tuple(skip), tris, pivot)
+    if key not in _LIBC:
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=f'{PH}/model/{name}/{name}.gltf')
+        new = [o for o in bpy.data.objects if o not in before]
+        bpy.context.view_layer.update()
+        ms = []
+        for o in new:
+            if o.type == 'MESH' and (not only or any(s in o.name for s in only)) and not any(s in o.name for s in skip):
+                me = o.data.copy(); me.transform(o.matrix_world)
+                if o.matrix_world.determinant() < 0: me.flip_normals()
+                ms.append(me)
+        for o in new: bpy.data.objects.remove(o)
+        tmp = []
+        for me in ms:
+            for uv in list(me.uv_layers)[1:]: me.uv_layers.remove(uv)
+            if me.uv_layers: me.uv_layers[0].name = 'UV0'
+            for ca in list(me.color_attributes): me.color_attributes.remove(ca)
+            for i, m in enumerate(me.materials):
+                bn = m.name.split('.')[0]
+                me.materials[i] = mat('ph_' + bn if bn.startswith(name) else f'ph_{name}_{bn}')
+            o = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(o); tmp.append(o)
+        o = join(tmp) if len(tmp) > 1 else tmp[0]
+        n = sum(len(p.vertices) - 2 for p in o.data.polygons)
+        if tris and n > tris:
+            md = o.modifiers.new('d', 'DECIMATE'); md.ratio = tris / n
+            me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        else: me = o.data.copy()
+        bpy.data.objects.remove(o)
+        co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+        lo, hi = co.min(0), co.max(0)
+        off = {'base': ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]), 'centre': (lo + hi) / 2, 'raw': (0, 0, 0), 'top': ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2]),
+               'back': ((lo[0] + hi[0]) / 2, hi[1], (lo[2] + hi[2]) / 2)}[pivot]
+        me.transform(Matrix.Translation(-V([float(x) for x in off])))
+        me['dim'] = [float(x) for x in hi - lo]
+        _LIBC[key] = me
+    o = bpy.data.objects.new(name + tag, _LIBC[key].copy())
+    bpy.context.scene.collection.objects.link(o); CREATED.append(o)
+    o.location = loc
+    o.rotation_euler = Euler([math.radians(a) for a in (rot3 or (0, 0, rot))])
+    o.scale = (scale,) * 3 if not hasattr(scale, '__len__') else scale
+    o['zone'] = zone or Ctx.zone; o['kind'] = kind or Ctx.kind
+    return o
+
+
+def dims(name, **k):
+    o = model(name, **k); d = list(o.data['dim']); bpy.data.objects.remove(o); return d
+
+
+def load_palette():
+    """Average colours measured from the shipped textures, so bounce light matches what is drawn."""
+    d = json.load(open(os.path.join(os.path.dirname(__file__), '../../.cache/albedo.json')))
+    for n, a in d['alb'].items():
+        material(n, [min(.85, max(.01, x)) for x in a], d['tile'].get(n, 1.0), glass=n in d['glass'])
+
+
+def col(a, b):
+    """Invisible collision box."""
+    o = bbox('col', a, b, 'plastic_grey', bevel=0, kind='col', uv=False, smooth=None); o['col'] = 1; return o
+
+
+def solid(o):
+    o['col'] = 1; return o

@@ -53,6 +53,7 @@ export class ZoneLight {
   constructor(
     readonly rig: LightRig,
     readonly groups: string[],
+    gain: [number, number, number] = [1, 1, 1],
   ) {
     this.uniforms = {
       uGroup: { value: Array.from({ length: MAX_SLOTS }, () => new THREE.Vector3()) },
@@ -61,6 +62,7 @@ export class ZoneLight {
       uLm2: { value: null },
       uEnvN: { value: null },
       uSpec: { value: 1 },
+      uGain: { value: new THREE.Vector3(...gain) },
     };
   }
   update() {
@@ -129,7 +131,7 @@ uniform vec3 uGroup[${MAX_SLOTS}];
 uniform float uSpec;
 uniform samplerCube uEnvN;
 #if BAKE == 1
-  uniform sampler2D uLm0; uniform sampler2D uLm1; uniform sampler2D uLm2;
+  uniform sampler2D uLm0; uniform sampler2D uLm1; uniform sampler2D uLm2; uniform vec3 uGain;
   varying vec2 vLm;
 #elif BAKE == 2
   varying vec3 vIrr;
@@ -139,7 +141,7 @@ uniform samplerCube uEnvN;
 vec3 bakedIrr(vec3 wn){
   #if BAKE == 1
     vec3 a = texture2D(uLm0, vLm).rgb, b = texture2D(uLm1, vLm).rgb, c = texture2D(uLm2, vLm).rgb;
-    return (a*a*uGroup[0] + b*b*uGroup[1] + c*c*uGroup[2]) * ${IRR_MAX.toFixed(1)};
+    return a*a*uGroup[0]*uGain.x + b*b*uGroup[1]*uGain.y + c*c*uGroup[2]*uGain.z;
   #elif BAKE == 2
     return vIrr;
   #else

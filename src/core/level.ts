@@ -8,6 +8,8 @@ export interface ZoneDef {
   glb: string;
   groups: string[];
   lm: string[];
+  /** peak irradiance of each lightmap; they are stored normalised so dim ones keep their precision */
+  gain?: [number, number, number];
   /** metres, three.js space */
   box: [number, number, number, number, number, number][];
   /** zones that can be seen from here */
@@ -46,7 +48,7 @@ class Zone {
     readonly def: ZoneDef,
     rig: LightRig,
   ) {
-    this.light = new ZoneLight(rig, def.groups);
+    this.light = new ZoneLight(rig, def.groups, def.gain);
     this.root.visible = this.dyn.visible = false;
   }
   contains(p: THREE.Vector3) {
