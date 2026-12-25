@@ -116,7 +116,7 @@ for n, asp in (('scr_cad', 0), ('scr_map', 0), ('scr_phone', 0), ('scr_radio', 0
     M[n] = dict(src=None, color='#050607', rough=.25, canvas=n)
 PRINT = {}
 def pr(n, **k): M['pr_' + n] = dict(src=None, print=n, rough=.75, **k)
-for n in ('flyer', 'transcript', 'map', 'sign', 'rezek', 'mdf_strip', 'boxlabel', 'note', 'calendar', 'poster', 'plate', 'county', 'labels', 'keypad', 'sheriff', 'dial', 'receipt', 'license', 'photo_fair'): pr(n)
+for n in ('flyer', 'transcript', 'map', 'sign', 'rezek', 'mdf_strip', 'boxlabel', 'note', 'calendar', 'poster', 'plate', 'county', 'labels', 'keypad', 'sheriff', 'dial', 'receipt', 'license', 'photo_fair', 'rug', 'afghan'): pr(n)
 c('truck_paint', '#4c5a5c', .38, metal=.15); c('cruiser_paint', '#c9cac6', .3, metal=.1)
 c('bar_red', '#5a0c0a', .15, emit='bar1', emitColor='#ff1c14', emitPower=10); c('bar_blue', '#0a1650', .15, emit='bar2', emitColor='#2a58ff', emitPower=12)
 t('coat_holly', 'poly_wool_herringbone', .4, tint=(.36, .42, .52), res=512); t('coat_denise', 'knitted_fleece', .4, tint=(1.5, .75, .7), res=512)

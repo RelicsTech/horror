@@ -7,7 +7,7 @@ interface Tod {
   street: number; town: number; fog: string; fogD: number; inside: number; outside: number; warm: number;
 }
 const T: Record<string, Tod> = {
-  dusk:    { day: 0.34, tint: '#8ea6d8', top: '#141c30', low: '#5a6078', glow: '#6a3a24', stars: 0.1, snow: 0.35, snowCol: '#8c97b0', wind: 0.35, street: 0.7, town: 1, fog: '#39415a', fogD: 0.012, inside: 1.15, outside: 1.25, warm: 0.5 },
+  dusk:    { day: 0.42, tint: '#8ea6d8', top: '#141c30', low: '#5a6078', glow: '#6a3a24', stars: 0.1, snow: 0.35, snowCol: '#8c97b0', wind: 0.35, street: 0.7, town: 1, fog: '#39415a', fogD: 0.012, inside: 1.15, outside: 1.25, warm: 0.5 },
   evening: { day: 0.10, tint: '#6f8cd0', top: '#04060c', low: '#10141f', glow: '#1c120b', stars: 0.5, snow: 0.25, snowCol: '#5c6474', wind: 0.3, street: 1, town: 1, fog: '#0b0e16', fogD: 0.016, inside: 1.0, outside: 1.5, warm: 0.7 },
   night:   { day: 0.07, tint: '#6f8cd0', top: '#030509', low: '#0a0d15', glow: '#120c08', stars: 0.8, snow: 0.2, snowCol: '#4c5464', wind: 0.3, street: 1, town: 0.4, fog: '#070910', fogD: 0.018, inside: 1.25, outside: 1.7, warm: 0.3 },
   morning: { day: 1.0, tint: '#dfe6f4', top: '#8a96a8', low: '#c3c8cf', glow: '#2a241c', stars: 0, snow: 0.1, snowCol: '#ffffff', wind: 0.2, street: 0, town: 0, fog: '#b4bac4', fogD: 0.011, inside: 1.0, outside: 0.62, warm: 0 },
@@ -48,7 +48,7 @@ export class World {
   update(dt: number) {
     const g = this.g, t = T[this.tod];
     const out = g.level.current === 'ext';
-    const want = (out ? t.outside : t.inside) * (g.level.current === 'vault' || g.level.current === 'den' ? 1.25 : 1) * (g.level.def.name === 'dispatch' ? 1 : 1) * g.expBias;
+    const want = (out ? t.outside : t.inside) * (g.level.current === 'vault' || g.level.current === 'den' ? 1.25 : 1) * (g.level.def.name === 'dispatch' ? 1 : 1.18) * g.expBias;
     this.exp = this.exp < 0 ? want : this.exp + (want - this.exp) * (1 - Math.exp(-dt * 1.6));
     g.engine.post.u.uExposure.value = this.exp;
     const fog = g.engine.scene.fog as THREE.FogExp2;

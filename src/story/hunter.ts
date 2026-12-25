@@ -12,6 +12,8 @@ export class Hunter {
   private wait = 0;
   private seen = 0;
   alert = false;
+  /** he gets a little less sharp each time she loses, so nobody is stuck here */
+  static losses = 0;
   private stop: () => void;
   private d = new THREE.Vector3();
   private f = new THREE.Vector3();
@@ -48,6 +50,7 @@ export class Hunter {
     if (sp < 0.2) range *= 0.8;
     if (g.caps.worn) range *= 1.15; // the lenses glow a little
     if (g.settings.easyLook) range *= 0.65;
+    range *= Math.max(0.55, 1 - 0.15 * Hunter.losses);
     let sees = dist < range && ang < 0.95 && Math.abs(h.y - eye.y) < 1.6;
     if (dist < 0.95 && Math.abs(h.y - eye.y) < 1.6) sees = true;
     if (sp > 2.3 && dist < 5.5) sees = true;
@@ -59,6 +62,7 @@ export class Hunter {
     this.seen = THREE.MathUtils.clamp(this.seen + (sees ? dt * (dist < 2 ? 2 : 1) : -dt * 0.6), 0, 1);
     if (this.seen >= 0.8) {
       this.alert = true;
+      Hunter.losses++;
       a.look = p.cam; a.walk([h.clone().setY(a.pos.y)], 1.5).catch(() => {});
       this.caught();
     }

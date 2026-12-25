@@ -43,11 +43,10 @@ export class Composure {
       if (flat < 0.42) add = 1.25 * easy;
       else if (flat < 0.62) add = 0.35 * easy;
       if (this.g.player.turnRate > 5.5) add += 1.6 * easy;
-      if (this.idleLimit < Infinity) {
-        this.idle += dt;
-        if (this.idle > this.idleLimit) add += 0.45 * easy;
-      }
-    } else this.idle = 0;
+      if (this.idle > this.idleLimit) add += 0.6 * easy;
+    }
+    // a spoon that has stopped is noticed the next time he speaks
+    this.idle += dt;
     this.heat = THREE.MathUtils.clamp(this.heat + add * dt, 0, 1);
     if (this.heat > 0.45 && !this.warned) {
       this.warned = true;

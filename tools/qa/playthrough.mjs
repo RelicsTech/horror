@@ -14,5 +14,5 @@ await p.waitForSelector('.title', { timeout: 60000 });
 const src = Object.fromEntries(['prologue', 'thursday', 'friday', 'saturday', 'sunday', 'after'].map((c) => [c, [...fs.readFileSync(new URL(`../../src/story/${c}.ts`, import.meta.url), 'utf8').matchAll(/^\s+id: '([\w-]+)'(?:, label|,$)/gm)].map((m) => m[1]).filter((x) => x !== c)]));
 await p.addScriptTag({ path: new URL('./bot.js', import.meta.url).pathname });
 await p.evaluate(async ({ src }) => { BOT.names = src; const P = Object.getPrototypeOf; const b = G.player; window.__T = { Ray: b.cam.constructor && G.use.ray.constructor, Box3: b.box.constructor, Line3: b.seg.constructor }; }, { src });
-await p.evaluate((o) => BOT.start(o), { chapter, save: chapter.includes(':') ? JSON.parse(fs.readFileSync(`.cache/saves/${pick}/${chapter.replace(':', '_')}.json`, 'utf8')) : undefined, pick: +pick, ms: +secs * 1000, until: process.env.UNTIL });
+await p.evaluate((o) => BOT.start(o), { chapter, save: chapter.includes(':') ? JSON.parse(fs.readFileSync(`.cache/saves/${pick}/${chapter.replace(':', '_')}.json`, 'utf8')) : undefined, pick: +pick, ms: +secs * 1000, until: process.env.UNTIL, sab: process.env.LOSE });
 await b.close();

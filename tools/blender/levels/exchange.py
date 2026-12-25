@@ -205,8 +205,8 @@ def living():
     model('office_notepads', (3.72, 2.42, .789), 30, .8, only=['yellow_pad']); model('stationery_supplies', (3.80, 2.68, .789), 10, 1, only=['pencilcup', 'pen_blue'])
     # sitting corner under the windows and against the hall wall
     solid(model('sofa_03', (1.75, 5.42, 0), 180, .82)); model('throw_pillows_01', (.98, 5.35, .44), 170, .75, only=['pillow01'])
-    grid('thr', .9, 1.0, 26, 26, lambda u, v: (0, 0, .015 * math.sin(u * 17) * math.sin(v * 5) + (-.36 * max(0, (v - .55) / .45) ** 1.3 if v > .55 else 0)), 'blanket', loc=(2.45, 5.16, .50), rot=(0, 0, 184), thick=.012)
-    o = grid('rug', 2.3, 1.6, 40, 28, lambda u, v: (0, 0, .004 + .004 * math.sin(u * 9 + v * 4) + (.012 if u > .97 and v < .3 else 0)), 'rug', loc=(1.8, 4.25, .004), rot=(0, 0, 3), thick=.007)
+    grid('thr', .9, 1.0, 26, 26, lambda u, v: (0, 0, .015 * math.sin(u * 17) * math.sin(v * 5) + (-.36 * max(0, (v - .55) / .45) ** 1.3 if v > .55 else 0)), 'pr_afghan', loc=(2.45, 5.16, .50), rot=(0, 0, 184), thick=.012, sheet=True)
+    o = grid('rug', 2.3, 1.6, 40, 28, lambda u, v: (0, 0, .004 + .004 * math.sin(u * 9 + v * 4) + (.012 if u > .97 and v < .3 else 0)), 'pr_rug', loc=(1.8, 4.25, .004), rot=(0, 0, 3), thick=.007, sheet=True)
     solid(model('side_table_01', (3.35, 5.55, 0), 0, .9)); model('book_encyclopedia_set_01', (3.35, 5.5, .33), 5, .8, tris=6000)
     solid(model('mid_century_lounge_chair', (5.55, 5.05, 0), 205, .88)); place(floor_lamp, (6.55, 5.45, 0)); light('lamp', 'POINT', (6.55, 5.45, 1.48), 26, (1, .74, .44), .05)
     light('lamp', 'POINT', (3.55, 5.45, .85), 2.2, (1, .74, .44), .04)
@@ -255,7 +255,7 @@ def bedroom():
         return (0, 0, .05 + .028 * math.sin(u * 14 + v * 5) * math.sin(v * 9 + 1) + .016 * math.sin(u * 31 + v * 11) - .26 * edge ** 1.4 + (.10 * math.exp(-((u - .10) / .07) ** 2)))
     grid('duv', 1.45, 1.35, 54, 46, dv, 'duvet', loc=(bx - .28, by, .70), thick=.03); soft('pil', (.42, .66, .16), (bx + .72, by + .02, .77), 'sheet', rot=(0, -14, 4), noise=.18, puff=.6, seed=3)
     grid('bl2', .55, 1.28, 14, 34, lambda u, v: (0, 0, .03 + .01 * math.sin(v * 21) - .28 * (max(0, abs(v - .5) - .36) / .14) ** 1.4), 'blanket', loc=(bx - .78, by, .745), thick=.014)
-    solid(model('painted_wooden_nightstand', (12.18, 3.55, 0), -90, .95)); place(bedside_lamp, (12.24, 3.62, .59)); light('bed', 'POINT', (12.24, 3.62, .84), 42, (1, .74, .46), .04)
+    solid(model('painted_wooden_nightstand', (12.18, 3.55, 0), -90, .95)); place(bedside_lamp, (12.24, 3.62, .59)); light('bed', 'POINT', (12.24, 3.62, .84), 95, (1, .74, .46), .04)
     solid(model('modern_wooden_cabinet', (8.80, 4.1, 0), 90, .62)); model('vintage_suitcase', (8.95, .6, 0), 20, .9, only=['_01_']); 
     model('book_encyclopedia_set_01', (8.8, 4.45, .42), 90, .6, tris=4000); model('fancy_picture_frame_01', (8.515, 4.1, 1.55), 90, .9, pivot='back')
     solid(model('cardboard_box_01', (12.1, .55, 0), 40, 1.1)); model('cardboard_box_01', (12.12, .52, .37), 12, .85); solid(model('painted_wooden_chair_01', (10.3, 5.3, 0), 160, .95))
@@ -394,7 +394,7 @@ def vault():
 def crawlden():
     Ctx.zone = 'den'; Ctx.kind = 'vc'; r = R.Random(5)
     # ---- alcove
-    light('crawl', 'POINT', (6.2, 5.2, VZ + .55), 9, (1, .66, .38), .03); 
+    light('crawl', 'POINT', (6.2, 5.2, VZ + .55), 16, (1, .66, .38), .03); 
     with capture() as c: lathe('cd', [(0, .08), (.018, .08), (.02, 0), (0, 0)], (0, 0, 0), 'ceramic', seg=14)
     group_xf(c.objs, (6.2, 5.25, VZ + .30)); model('plastic_crate_01', (6.2, 5.2, VZ), 5, 1.0)
     grid('bl', 1.35, .8, 36, 24, lambda u, v: (0, 0, .05 + .035 * math.sin(u * 13 + v * 4) * math.sin(v * 8)), 'blanket_army', loc=(5.2, 5.05, VZ + .03), thick=.02); soft('pl', (.5, .32, .12), (4.72, 5.1, VZ + .11), 'sheet', noise=.2, seed=2)
@@ -409,7 +409,7 @@ def crawlden():
     for x in (7.52, 7.98): tube('ld', [(x, 4.0, VZ + .05), (x, 4.0, .02)], .02, 'steel_rust', seg=8, smoothpath=False)
     for i in range(9): tube('rg', [(7.52, 4.0, VZ + .32 + i * .30), (7.98, 4.0, VZ + .32 + i * .30)], .012, 'steel_rust', seg=6, smoothpath=False)
     # ---- den: cot, shelf, listening position
-    light('den', 'POINT', (8.1, 2.2, 1.78), 26, (1, .70, .42), .03); 
+    light('den', 'POINT', (8.1, 2.2, 1.78), 62, (1, .70, .42), .03); 
     with capture() as c: tube('w', [(0, 0, .95), (.01, 0, .4), (0, 0, .09)], .004, 'wire_brown', seg=5); lathe('b', [(0, 0), (.022, .012), (.03, .035), (.015, .07), (.017, .1), (0, .1)], (0, 0, 0), 'bulb_den', seg=14)
     group_xf(c.objs, (8.1, 2.2, 1.74))
     box('cot', (.62, 1.9, .05), (7.98, 5.0, .36), 'pine'); [box('cl', (.05, .05, .34), (x, y, .17), 'pine') for x in (7.71, 8.26) for y in (4.12, 5.9)]; soft('mt', (.60, 1.86, .10), (7.98, 5.0, .43), 'sheet', puff=.3, noise=.1); soft('pw', (.46, .32, .11), (7.98, 5.72, .53), 'towel', noise=.25, seed=8)

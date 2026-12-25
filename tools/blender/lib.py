@@ -308,7 +308,12 @@ def grid(name, w, d, nx, ny, fn, m, loc=(0, 0, 0), rot=(0, 0, 0), thick=0, **k):
     if thick:
         bmesh.ops.solidify(bm, geom=list(bm.faces), thickness=thick)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return _finish(bm, name, m, loc, rot, **{**dict(smooth=60), **k})
+    if not k.pop('sheet', False): return _finish(bm, name, m, loc, rot, **{**dict(smooth=60), **k})
+    # one picture across the whole sheet, for woven things
+    at = [(v.co.x / w + .5, v.co.y / d + .5) for v in bm.verts]
+    o = _finish(bm, name, m, loc, rot, uv=False, **{**dict(smooth=60), **k}); uv = o.data.uv_layers.new(name='UV0')
+    for l, q in zip(o.data.loops, uv.data): q.uv = at[l.vertex_index]
+    return o
 
 
 def text(name, s, size, loc, m, rot=(90, 0, 0), depth=.002, align='CENTER', font=None, **k):
