@@ -46,6 +46,8 @@ def material(name, albedo=(.5, .5, .5), tile=1.0, emit=None, glass=False):
     if glass:
         b = nt.nodes.new('ShaderNodeBsdfTransparent')
         b.inputs[0].default_value = (.92, .95, .94, 1)
+    elif name.startswith('shade_'):  # fabric lets the lamp glow through
+        b = nt.nodes.new('ShaderNodeBsdfTranslucent'); b.inputs[0].default_value = (.86, .74, .56, 1)
     else:
         b = nt.nodes.new('ShaderNodeBsdfDiffuse')
         b.inputs[0].default_value = (*albedo, 1)
@@ -513,6 +515,25 @@ def calm(p, n, c, inv):
     return ((C[j] * w[..., None]).sum(1) / np.maximum(w.sum(1), 1e-6)[:, None])[inv].astype(np.float32)
 
 
+def buried(p, n, lit, tri, co):
+    """Corners of large flat faces that sit inside a frame or a post bake black and drag the whole face down with them.
+    Finds them and returns a function that fills them from the nearest open points facing the same way."""
+    from scipy.spatial import cKDTree
+    b = sum(l.mean(1) for l in lit); e = np.linalg.norm(co[tri] - co[np.roll(tri, 1, 1)], axis=2).max(1)
+    big = np.zeros(len(co), bool); big[tri[e > .14].ravel()] = True
+    key = np.concatenate([np.round(p * 500), np.round(n * 3)], 1).astype(np.int32); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.ravel()
+    P, N, B = p[first], n[first], b[first]; vert = cKDTree(co).query(P, workers=3)[1]; Q = np.concatenate([P, N * .5], 1); T = cKDTree(Q)
+    c = np.where(big[vert])[0]
+    if len(c) == 0 or len(P) < 24: return (np.arange(len(p)), None)
+    d, j = T.query(Q[c], k=min(48, len(P)), distance_upper_bound=.6, workers=3); ok = np.isfinite(d); j = np.where(ok, j, 0); nb = np.where(ok, B[j], np.nan)
+    ref = np.nanpercentile(nb, 70, axis=1); bad = B[c] < .22 * ref
+    c, d, j, ok, ref = c[bad], d[bad], j[bad], ok[bad], ref[bad]; w = np.exp(-(d / .16) ** 2) * ok * (B[j] > .5 * ref[:, None]) + 1e-9 * ok * (B[j] > .5 * ref[:, None])
+    print('  buried corners filled:', len(c), 'of', len(P), flush=True)
+    def fill(l):
+        C = l[first].copy(); C[c] = (l[first][j] * w[..., None]).sum(1) / np.maximum(w.sum(1), 1e-12)[:, None]; return C[inv]
+    return (None, fill)
+
+
 def mesh_arrays(o, groups=()):
     """Triangulated, split-normal vertex streams in three.js space, one block per material."""
     me = o.data
@@ -534,8 +555,9 @@ def mesh_arrays(o, groups=()):
             u = np.empty(nl * 2, np.float32); l.data.foreach_get('uv', u); u = u.reshape(-1, 2).copy()
             u[:, 1] = 1 - u[:, 1]
             st[a] = u
+    lit = [corner(o, g) for g in groups]; dug = buried(p * np.array(o.scale), nn, lit, vi[tl].reshape(-1, 3), co * np.array(o.scale)) if groups else None
     for i, g in enumerate(groups):
-        c = corner(o, g)
+        c = lit[i] if dug is None or dug[1] is None else dug[1](lit[i])
         # weld: average the corners that share a point and a similar normal
         key = np.concatenate([np.round(p * 500), np.round(nn * 3)], 1).astype(np.int32)
         _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel()
@@ -554,9 +576,15 @@ def mesh_arrays(o, groups=()):
 IRR_MAX = 6.0
 
 
+def tame(c, top):
+    """Roll the brightest spots off to `top` by scaling the whole colour, so a warm light stays warm instead of clipping to white-blue."""
+    m = np.maximum(c.max(-1), 1e-9); k = .7 * top; r = np.where(m > k, k + (top - k) * (1 - np.exp(-(m - k) / (top - k))), m)
+    return c * (r / m)[..., None]
+
+
 def encode_irr(c):
     """Square-root encode irradiance into 8 bits; the shader squares it and multiplies by IRR_MAX."""
-    e = np.sqrt(np.clip(c / IRR_MAX, 0, 1))
+    e = np.sqrt(np.clip(tame(np.maximum(np.nan_to_num(c), 0), IRR_MAX) / IRR_MAX, 0, 1))
     r = np.zeros((len(e), 4), np.uint8); r[:, :3] = np.round(e * 255); r[:, 3] = 255
     return r
 

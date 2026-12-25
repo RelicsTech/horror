@@ -14,7 +14,7 @@ from lib import *
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 ap = argparse.ArgumentParser()
 ap.add_argument('level'); ap.add_argument('--fast', action='store_true'); ap.add_argument('--only', default='')
-ap.add_argument('--no-bake', action='store_true'); ap.add_argument('--groups', default=''); ap.add_argument('--out', default='')
+ap.add_argument('--no-bake', action='store_true'); ap.add_argument('--vc', action='store_true', help='vertex light only; keep the lightmaps'); ap.add_argument('--lm', default='', help='with --vc: light groups whose lightmaps are baked again'); ap.add_argument('--groups', default=''); ap.add_argument('--out', default='')
 A = ap.parse_args()
 OUT = os.path.join(ROOT, A.out or '.cache/raw/levels'); CACHE = os.path.join(ROOT, '.cache', A.level + ('_fast' if A.fast else ''))
 os.makedirs(OUT, exist_ok=True); os.makedirs(CACHE, exist_ok=True)
@@ -148,9 +148,9 @@ def main():
             cc = probes[pi // 6]['c'].setdefault(g_, [0] * 18)
             cc[f * 3:f * 3 + 3] = [round(float(x), 4) for x in c]
         for z in zs:
-            if (z, 'lm') not in merged: continue
+            if (z, 'lm') not in merged or (A.vc and g_ not in A.lm.split(',')): continue
             o = merged[z, 'lm']; t = time.time()
-            lib.bake_lm(o, o['res'], int(L.ZONES[z].get('spp', 64) * (q if A.fast else 1)), f'{CACHE}/{z}_lm_{g_}.npy', False)
+            lib.bake_lm(o, o['res'], int(L.ZONES[z].get('spp', 64) * (q if A.fast else 2 if A.lm else 1)), f'{CACHE}/{z}_lm_{g_}.npy', False)
             log(f'{g_}: {z} lightmap {o["res"]} {time.time() - t:.0f}s')
     json.dump(probes, open(pc, 'w'))
     for p in probes: p['c'] = {k: v for k, v in p['c'].items() if max(v) > .0005}
@@ -171,7 +171,7 @@ def main():
                 f = f'{CACHE}/{z}_lm_{g_}.npy'
                 if not os.path.exists(f): continue
                 a = denoise(np.load(f).astype(np.float32))
-                gain[z][i] = float(np.clip(np.percentile(a.max(-1), 99.8), .02, lib.IRR_MAX)); e = np.sqrt(np.clip(a / gain[z][i], 0, 1)); e = np.round(np.nan_to_num(e) * 255).astype(np.uint8)
+                gain[z][i] = float(np.clip(np.percentile(a.max(-1)[a.max(-1) > 0], 99.9), .02, lib.IRR_MAX)); e = np.sqrt(np.clip(lib.tame(np.maximum(np.nan_to_num(a), 0), gain[z][i]) / gain[z][i], 0, 1)); e = np.round(np.nan_to_num(e) * 255).astype(np.uint8)
                 # row 0 of a Blender image is the bottom; UVs were flipped on export
                 cv2.imwrite(f'{OUT}/{files[i]}', e[::-1, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, 92])
         if (z, 'vc') in merged:

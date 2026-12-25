@@ -143,9 +143,9 @@ def shell():
     wallbox('c', (7.15, 0, 2.7), (8.35, 6.0, 2.8), W); wall_x(-.02, 0, 7.15, 8.35, 0, 2.7, W); wall_x(6.0, 6.02, 7.15, 8.35, 0, 2.7, W); wall_y(8.35, 8.38, 0, 6.0, 0, 2.7, W); wall_y(7.12, 7.15, 0, 6.0, 0, 2.7, W, [(1.75, 4.25, 0, 2.2)])
 
 
-def opening(o, y, depth, m='trim_green', axis='x', zone=None):
+def opening(o, y, depth, m='trim_green', axis='x', zone=None, sides=(None, None)):
     z = Ctx.zone; Ctx.zone = zone or z
-    if axis == 'x': place(door_frame, (o[0], y, 0), 0, o[1] - o[0], o[3], depth, m)
+    if axis == 'x': place(door_frame, (o[0], y, 0), 0, o[1] - o[0], o[3], depth, m, sides)
     else: place(door_frame, (y, o[0], 0), 90, o[1] - o[0], o[3], depth, m)
     e = depth / 2 + .012; a, b = ((o[0], y - e), (o[1], y + e)) if axis == 'x' else ((y - e, o[0]), (y + e, o[1])); solid(bbox('sill', (*a, -.06), (*b, .006), 'oak_dark', bevel=.003))
     Ctx.zone = z
@@ -164,8 +164,8 @@ def door(name, o, at, axis='x', m='door_paint', hinge=0, zone='hall', **k):
 
 def doors():
     Ctx.kind = 'vc'
-    opening(D_FRONT, -.13, .28, 'trim_brown', zone='living'); opening(D_LIV, 6.075, .15, zone='hall'); opening(D_BED, 6.075, .15, zone='hall'); opening(D_BATH, 7.825, .15, zone='hall')
-    opening(D_SW, 7.825, .15, zone='hall'); opening(D_PW, 9.425, .15, axis='y', zone='switch'); opening(D_ST, 9.425, .15, axis='y', zone='switch'); opening(D_BACK, -.13, .28, axis='y', zone='hall')
+    opening(D_FRONT, -.13, .28, 'trim_brown', zone='living'); opening(D_LIV, 6.075, .15, zone='hall', sides=('living', None)); opening(D_BED, 6.075, .15, zone='hall', sides=('bed', None)); opening(D_BATH, 7.825, .15, zone='hall')
+    opening(D_SW, 7.825, .15, zone='hall', sides=(None, 'switch')); opening(D_PW, 9.425, .15, axis='y', zone='switch'); opening(D_ST, 9.425, .15, axis='y', zone='switch'); opening(D_BACK, -.13, .28, axis='y', zone='hall')
     door('door_front', D_FRONT, -.1, m='door_paint', glass=True, zone='living', hinge=1); door('door_living', D_LIV, 6.075, m='oak', panels=1); door('door_bed', D_BED, 6.075, m='oak', panels=1, hinge=1); door('door_bath', D_BATH, 7.825, m='oak', panels=1)
     a, b, c_, d = D_SW; mid = (a + b) / 2
     door('door_sw_l', (a, mid, 0, d), 7.825, m='door_green', glass=True, knob='steel'); door('door_sw_r', (mid, b, 0, d), 7.825, m='door_green', glass=True, hinge=1, knob='steel')

@@ -315,13 +315,13 @@ def door_leaf(w, h, m, glass=False, knob='brass', side=1, panels=0, bar=False):
         for x in (.09, w - .09): box('pe', (.07, .07, .09), (x, .045, 1.0), 'steel', bevel=.008)
 
 
-def door_frame(w, h, depth, m='trim_green'):
+def door_frame(w, h, depth, m='trim_green', sides=(None, None)):
     """Casing around an opening whose clear width starts at x = 0; wall is `depth` thick, centred on y = 0."""
     for x in (-.02, w + .02): box('fj', (.04, depth + .03, h + .04), (x, 0, h / 2 + .02), m, bevel=.004)
     box('fh', (w + .08, depth + .03, .04), (w / 2, 0, h + .02), m, bevel=.004)
-    for y in (-depth / 2 - .012, depth / 2 + .012):
-        for x in (-.05, w + .05): box('ca', (.07, .02, h + .09), (x, y, h / 2 + .045), m, bevel=.004)
-        box('ca', (w + .17, .02, .07), (w / 2, y, h + .07), m, bevel=.004)
+    for y, zn in zip((-depth / 2 - .012, depth / 2 + .012), sides):  # each face is lit by the room it faces
+        for x in (-.05, w + .05): box('ca', (.07, .02, h + .09), (x, y, h / 2 + .045), m, bevel=.004, zone=zn)
+        box('ca', (w + .17, .02, .07), (w / 2, y, h + .07), m, bevel=.004, zone=zn)
     box('th', (w, depth + .04, .012), (w / 2, 0, .006), 'steel_worn', bevel=.003)
 
 
